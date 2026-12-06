@@ -4,7 +4,8 @@ Updated 2026-12-06 (Asia/Shanghai). This replaces the original local email-draft
 
 ## Delivery path
 
-`Contact page → Web3Forms → hi@tokendance.ai → Cloudflare Email Routing → agioracle@gmail.com`
+- Form submissions: `Contact page → Web3Forms → agioracle@gmail.com`.
+- Direct email: `hi@tokendance.ai → Cloudflare Email Routing → agioracle@gmail.com`.
 
 Public pages, footer, organization schema, and llms.txt use `hi@tokendance.ai`. The personal receiving address is configured in the mail services, not in the public form payload.
 
@@ -15,7 +16,7 @@ Public pages, footer, organization schema, and llms.txt use `hi@tokendance.ai`. 
 - Website: `https://tokendance.ai/contact/`; both contact languages share this form.
 - Public form ID/access key: `92160383-bb7d-442e-937c-f8e5b7f348f2`.
 - [Form settings](https://app.web3forms.com/forms/92160383-bb7d-442e-937c-f8e5b7f348f2/settings).
-- Verified recipient: `hi@tokendance.ai`, confirmed after saving and reloading settings.
+- Final notification recipient: the existing verified primary address `agioracle@gmail.com`, confirmed after saving and reloading settings. The public alias `hi@tokendance.ai` is also linked and verified.
 - Sender label: TokenDance Website; localized subjects identify TokenDance inquiries.
 - Advanced Spam Filter: enabled; protection level Basic. No paid features or CAPTCHA changes were enabled.
 - Submission retention: current provider configuration, up to three years. Disclosed in both privacy pages.
@@ -48,4 +49,23 @@ The CSP allows connections and form submissions to `https://api.web3forms.com` w
 
 Local checks passed: Astro reports zero errors, warnings, and hints; 14 unit tests passed; the generated-site audit checked 19 HTML files and 660 internal references. Browser checks covered both home/contact/privacy variants at 320, 390, 768, 820, 1024, and 1440 CSS pixels (36 combinations), with no overflow and the new public email throughout. Empty, malformed-email, and whitespace-only validation worked without a submission. No browser console errors were recorded. The provider privacy link was verified in Chrome.
 
-Public DNS checks confirmed all three MX records and the SPF record; the original DMARC value remains unchanged. Production delivery checks are recorded after deployment.
+Public DNS checks confirmed all three MX records and the SPF record; the original DMARC value remains unchanged. ## Production verification
+
+Source commit: `7b587266b393337df2ce58931445bda4555f80f8`. Cloudflare deployment `51c48d71-7483-40cd-9117-06f39ee2be31` completed successfully, as did [build and tests](https://github.com/TokenDanceAI/TokenDance.ai/actions/runs/47640291816/job/146052890816) and [SEO lint](https://github.com/TokenDanceAI/TokenDance.ai/actions/runs/47640291806/job/146052890797).
+
+Both live contact pages returned HTTP 200 with valid HTTPS. Their response bodies matched the local build after Cloudflare removed only the email-control comments. The live CSP permits the form endpoint, and neither public page contains the personal delivery address.
+
+On the formal domain, both English and Chinese submissions showed the sending state with disabled controls, then a localized success message with cleared fields and re-enabled controls. The Chinese flow was tested at 390px with zero horizontal overflow. No browser console errors were recorded.
+
+The first two submissions were accepted into Web3Forms' normal Inbox, but notifications addressed to the new alias did not appear in Gmail or Cloudflare's incoming log during the check. The final Web3Forms recipient was therefore changed to the user's requested actual Gmail inbox. The public alias and its independently verified Cloudflare forwarding rule remain intact. No vendor support request or additional paid service was used.
+
+The two final delivery checks both arrived in Gmail Inbox:
+
+| Check marker                 | Subject                      | Received (Asia/Shanghai) | Result   |
+| ---------------------------- | ---------------------------- | ------------------------ | -------- |
+| TD-CONTACT-DIRECT-EN-7B58726 | TokenDance — Website inquiry | 2026-12-06 19:00:39      | Received |
+| TD-CONTACT-DIRECT-ZH-7B58726 | TokenDance 官网咨询          | 2026-12-06 19:00:57      | Received |
+
+Read the delivered messages to confirm the marker, original localized source URL, recipient `agioracle@gmail.com`, and Reply-To matching the submitted email (`hi@tokendance.ai` in these tests). DKIM and DMARC passed for both notifications. These checks establish actual inbox receipt, in addition to successful API responses.
+
+Four clearly labeled, authorized test submissions were made in total; no customer messages were sent or altered. The final documentation-only commit records the result without changing website output.

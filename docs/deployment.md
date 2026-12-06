@@ -38,7 +38,7 @@ Cloudflare confirms that the zone is active. The four former GitHub Pages apex A
 | CNAME | _domainconnect | _domainconnect.gd.domaincontrol.com                                           | DNS only |
 | TXT   | _dmarc         | v=DMARC1; p=reject; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net; | DNS only |
 
-The auxiliary Domain Connect and DMARC values are preserved. The apex is the canonical hostname; the existing `www` entry remains a working access path.
+The auxiliary Domain Connect and DMARC values are preserved. Email Routing was subsequently enabled for `hi@tokendance.ai`; the added MX/SPF/DKIM records and current contact-form delivery path are documented in [contact.md](./contact.md). The apex is the canonical hostname; the existing `www` entry remains a working access path.
 
 ## Production verification
 
