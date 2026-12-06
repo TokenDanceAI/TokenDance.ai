@@ -76,6 +76,51 @@ for (const file of files.filter((file) => file.pathname.endsWith('.html'))) {
       report(path, 'invalid JSON-LD');
     }
   }
+  if (path === '/' || path === '/zh/') {
+    const body = html.split('</head>')[1] ?? '';
+    const visibleText = (text) =>
+      decode(text.replace(/<[^>]*>/g, ' '))
+        .replace(/\s+/g, ' ')
+        .trim();
+    const content = visibleText(body.replace(/<script\b[^>]*>.*?<\/script>/gs, ''));
+    const services = schemas.filter((schema) => schema['@type'] === 'Service');
+    if (!services.length) report(path, 'homepage requires service structured data');
+    for (const service of services) {
+      if (
+        !service.name ||
+        !service.description ||
+        !content.includes(visibleText(service.name)) ||
+        !content.includes(visibleText(service.description)) ||
+        service.provider?.['@id'] !== `${origin}/#organization`
+      )
+        report(path, 'service schema must describe visible content and its provider');
+    }
+    const faq = schemas.find((schema) => schema['@type'] === 'FAQPage');
+    const questions = faq?.mainEntity;
+    const faqMarkup = body.match(/<section\b[^>]*\bid="faq"[^>]*>(.*?)<\/section>/s)?.[1] ?? '';
+    const visibleQuestions = [...faqMarkup.matchAll(/<details\b[^>]*>(.*?)<\/details>/gs)].map(
+      (match) => visibleText(match[1])
+    );
+    if (
+      !Array.isArray(questions) ||
+      !questions.length ||
+      questions.length !== visibleQuestions.length
+    )
+      report(path, 'FAQ schema must include exactly the visible homepage questions');
+    for (const question of Array.isArray(questions) ? questions : []) {
+      if (
+        question['@type'] !== 'Question' ||
+        !question.name ||
+        !question.acceptedAnswer?.text ||
+        !visibleQuestions.some(
+          (text) =>
+            text.includes(visibleText(question.name)) &&
+            text.includes(visibleText(question.acceptedAnswer.text))
+        )
+      )
+        report(path, 'FAQ schema must match visible questions and answers');
+    }
+  }
   if (meta.some((tag) => tag.property === 'og:type' && tag.content === 'article')) {
     const article = schemas.find((schema) => ['Article', 'BlogPosting'].includes(schema['@type']));
     if (

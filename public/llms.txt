@@ -1,11 +1,13 @@
 # TokenDance
 
-> An AI FDE company. Making AI work inside real organizations.
+> An AI FDE company for private LLM deployment, inference optimization, and AI agent development.
 
-TokenDance focuses on the private deployment and optimization of large language models, and the development, deployment, and application of AI agents. We turn AI models into working business systems by connecting data, tools, permissions, workflows, evaluation, and adoption.
+TokenDance deploys and optimizes large language models on enterprise infrastructure or private cloud, develops AI agents, and integrates them with enterprise data, tools, permissions, and workflows. Delivery includes pilot evaluation, production deployment, monitoring, and team handover.
 
 ## Official pages
 - [Home](https://tokendance.ai/)
+- [Capabilities](https://tokendance.ai/#capabilities)
+- [AI FDE delivery approach](https://tokendance.ai/#approach)
 - [About](https://tokendance.ai/about/)
 - [Contact](https://tokendance.ai/contact/)
 - [Blog](https://tokendance.ai/blog/)
