@@ -2,11 +2,11 @@
 
 ## Positioning and content
 
-TokenDance is an AI FDE company delivering private LLM deployment, inference optimization, AI agent development, and enterprise AI integration. The homepage explains the company in the first paragraph and uses descriptive capability headings rather than relying on slogans or decorative labels.
+TokenDance’s core value is “Making AI work inside real organizations”: turning AI models into working business systems. The headline, introduction, hero diagram, footer, and page metadata lead with this outcome. Private LLM deployment and optimization, AI agent development, and integration are specific skills and services used to deliver it. They belong in the supporting services section, rather than replacing the company’s broader value proposition.
 
-The content targets the relevant terms naturally: private LLM deployment / 大模型私有化部署, inference optimization / 推理优化, AI agent development / AI 智能体开发, enterprise knowledge and RAG / 企业知识库与 RAG, and AI FDE. These are a positioning vocabulary, not claims of measured search demand or guaranteed rankings.
+The core positioning connects AI FDE, enterprise AI / 企业 AI 应用, and working business systems / 可用的业务系统. Supporting service content retains relevant terms naturally: private LLM deployment / 大模型私有化部署, inference optimization / 推理优化, AI agent development / AI 智能体开发, and enterprise knowledge and RAG / 企业知识库与 RAG. These are a content vocabulary, not claims of measured search demand or guaranteed rankings.
 
-Chinese copy uses direct expressions such as “从大模型到业务系统” and “先把需求讲清楚”. The FDE section explains the delivery model without translating “forward-deployed” literally. Application examples remain reference designs with no invented customer results.
+Chinese copy uses direct expressions such as “让 AI 真正用起来，把模型变成业务系统” and “先把需求讲清楚”. The FDE section explains the delivery model without translating “forward-deployed” literally. Application examples remain reference designs with no invented customer results.
 
 ## Design
 
@@ -18,7 +18,7 @@ Both localized homepages have descriptive titles, descriptions, a single main he
 
 Guidance consulted: [Google SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) and [title-link guidance](https://developers.google.com/search/docs/appearance/title-link).
 
-## Local validation
+## Initial layout validation
 
 - Astro check: 43 files, zero errors, warnings, or hints; production build succeeds.
 - Existing 14 contact/publishing tests pass. Generated-site audit covers 19 HTML pages, 18 indexable URLs, reciprocal languages, internal links/assets/anchors, structured data, and both RSS feeds.
@@ -29,3 +29,9 @@ Guidance consulted: [Google SEO Starter Guide](https://developers.google.com/sea
 - At 1440px, main content height falls from 4,973 to 3,889px in English and 4,894 to 3,587px in Chinese. At 390px it falls from 6,474 to 5,812px and 5,815 to 5,056px respectively, despite larger supporting text.
 
 Production delivery uses the existing GitHub `main` → Cloudflare Pages integration.
+
+## Positioning follow-up
+
+The brand promise now leads the English and Chinese homepages, with service terms retained in the supporting section and metadata. Navigation labels read “Services” / “专业服务”; the hero diagram presents models plus business context leading to working business systems. About-page copy follows the same value-first hierarchy.
+
+The revised home and About pages were checked in both languages at 320, 390, 768, 820, 1024, and 1440px: no horizontal overflow, one h1 per page, and no broken images. Service-section navigation works and the browser reports no console errors. Astro check, the production build, 14 tests, and the generated-site SEO/link audit pass.
