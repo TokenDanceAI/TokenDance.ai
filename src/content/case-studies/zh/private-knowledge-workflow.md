@@ -1,6 +1,6 @@
 ---
 title: 围绕权限设计的私有知识助手
-description: 一份参考方案：将内部文档、私有化推理、来源引用和访问控制连接成完整的知识工作流。
+description: 一份参考方案：将内部文档、私有化推理、来源引用和访问控制连接成完整的知识工作流。围绕一个可控的试点，说明检索前的权限校验、回答评估和运维交接。
 pubDate: 2026-12-06
 translationKey: private-knowledge
 client: 参考组织

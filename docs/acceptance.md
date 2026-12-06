@@ -14,7 +14,7 @@ Checked all 18 pages at 320, 390, 768, 820, 1024, and 1440 CSS pixels. Initial c
 
 ## SEO
 
-The build audit derives indexable URLs from generated pages rather than assuming eight pages. It checks canonical URLs, titles/descriptions, page language, reciprocal hreflang, social metadata/images, JSON-LD, article and breadcrumb metadata, sitemap membership, RSS membership, and robots.txt. Fixed the WebSite schema URL to remain the site root, added article metadata, and corrected the 404 canonical.
+The build audit derives indexable URLs from generated pages rather than assuming eight pages. It checks canonical URLs, titles/descriptions, page language, reciprocal hreflang, social metadata/images, JSON-LD, article and breadcrumb metadata, sitemap membership, RSS membership, and robots.txt. Fixed the WebSite schema URL to remain the site root, added article metadata, and corrected the 404 canonical. The first deployed SEO lint caught a 71-character case-study title; added a separate short SEO title without changing the visible headline. Expanded short Chinese descriptions and now enforce title/description lengths locally.
 
 Eight publication unit tests and real-build fixtures check drafts, future dates, noindex articles, untranslated articles, duplicate translation keys, nested/non-ASCII slugs, and differently named translated counterparts. Draft/future fixtures produce no route; noindex fixtures are absent from lists, RSS, sitemap, and hreflang.
 
@@ -22,7 +22,7 @@ Eight publication unit tests and real-build fixtures check drafts, future dates,
 
 Removed legacy redirects that intercepted `/blog/*` and `/case-studies/*`. The generated-site audit checks relative and absolute internal links, assets, fragment targets, and translated counterparts. The final build checked 658 internal references across 19 HTML files, including the noindex 404 page. It checks all sitemap and RSS destinations and rejects redirects that mask content routes.
 
-Browser checks include filtering and empty-state recovery, article language switching, contents links, homepage application selection and FAQs, mobile menu keyboard behavior, and empty/whitespace contact form validation. The contact form intentionally opens a local email draft and has no submission backend; acceptance does not send email.
+Browser checks include filtering and empty-state recovery, article language switching, contents links, homepage application selection and FAQs, mobile menu keyboard behavior, and empty/whitespace contact form validation. Public contact links use Cloudflare’s documented `email_off` markup so direct email links also work without a decoding script; this does not change the zone-wide setting. The contact form intentionally opens a local email draft and has no submission backend; acceptance does not send email.
 
 ## Deployment
 

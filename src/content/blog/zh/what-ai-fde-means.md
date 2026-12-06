@@ -1,6 +1,6 @@
 ---
 title: AI FDE 在实际工作中意味着什么
-description: 当 AI 模型连接到组织的工作方式时，它才真正发挥价值。了解前沿部署工程如何把模型变成业务系统。
+description: 当 AI 模型连接到组织的工作方式时，它才真正发挥价值。了解前沿部署工程如何把模型变成业务系统，从一个明确的工作流开始交付与评估。
 pubDate: 2026-12-06
 translationKey: ai-fde
 tags: [FDE, AI Agent]

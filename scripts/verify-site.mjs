@@ -47,9 +47,11 @@ for (const file of files.filter((file) => file.pathname.endsWith('.html'))) {
   if (new Set(ids).size !== ids.length) report(path, 'duplicate element IDs');
   if (!/<html\b[^>]*lang="(?:en|zh-Hans)"/.test(html))
     report(path, 'missing supported document language');
-  if (!/<title>[^<]+<\/title>/.test(head)) report(path, 'missing title');
+  const title = decode(head.match(/<title>([^<]+)<\/title>/)?.[1] ?? '');
+  if (!title || title.length > 60) report(path, 'missing title or title over 60 characters');
   const description = meta.find((tag) => tag.name === 'description')?.content;
   if (!description || description.length > 160) report(path, 'missing or overlong description');
+  if (!noindex && description?.length < 50) report(path, 'description under 50 characters');
   if (!noindex && links.find((tag) => tag.rel === 'canonical')?.href !== origin + path)
     report(path, 'incorrect canonical');
   if (path === '/404.html' && !noindex) report(path, '404 must not be indexed');

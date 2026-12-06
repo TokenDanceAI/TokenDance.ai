@@ -19,7 +19,7 @@ function run(command) {
 try {
   for (const [name, fields, title] of fixtures) {
     const path = new URL(`src/content/blog/${name}`, root);
-    const text = `---\ntitle: ${title}\ndescription: Build acceptance fixture\npubDate: 2026-01-01\n${fields}\n---\n## Acceptance\n\nTemporary content for publication checks.\n`;
+    const text = `---\ntitle: ${title}\ndescription: Temporary build acceptance fixture for publication and translation checks\npubDate: 2026-01-01\n${fields}\n---\n## Acceptance\n\nTemporary content for publication checks.\n`;
     // A future date overrides the default date without duplicate YAML keys.
     await writeFile(
       path,

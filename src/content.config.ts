@@ -4,6 +4,7 @@ import { z } from 'astro/zod';
 
 const editorial = z.object({
   title: z.string().min(1).max(110),
+  seoTitle: z.string().min(1).max(47).optional(),
   description: z.string().min(1).max(160),
   pubDate: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),

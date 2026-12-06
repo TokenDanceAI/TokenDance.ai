@@ -9,7 +9,7 @@ Add a `.md` or `.mdx` file under `src/content/blog/en/` or `src/content/blog/zh/
 ```yaml
 ---
 title: A descriptive article title
-description: A short, accurate search description of at most 160 characters.
+description: An accurate search description between 50 and 160 characters.
 pubDate: 2026-12-06
 translationKey: model-guide
 author: tokendance
@@ -20,7 +20,7 @@ draft: true
 
 Write the body below the frontmatter. Use `##` and `###` headings for the automatic table of contents; the layout supplies the only H1. Markdown tables, code blocks, images, links, and MDX are supported.
 
-Optional fields: `updatedDate`, `heroImage` (relative image path), `heroAlt` (required with a cover), `noindex`. The cover is optimized by Astro and used in social metadata. Without a cover, the brand sharing image is used. Use real, licensed images and accurate alternative text.
+Optional fields: `seoTitle` (at most 47 characters, leaving room for the brand suffix), `updatedDate`, `heroImage` (relative image path), `heroAlt` (required with a cover), `noindex`. The cover is optimized by Astro and used in social metadata. Without a cover, the brand sharing image is used. Use real, licensed images and accurate alternative text.
 
 Author profiles live in `src/content/authors/*.json`. `author` can match a profile's ID or name. Profiles support name, Person/Organization type, role, bilingual bio, avatar, credentials, and website/GitHub/LinkedIn links. A plain author name with `authorType: Person` also works without a profile. TokenDance's default profile is an organization, not an invented individual.
 

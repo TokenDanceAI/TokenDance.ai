@@ -52,7 +52,9 @@ const zh = locale === 'zh';
             <li>{item}</li>
           ))}
         </ul>
+        <!--email_off-->
         <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+        <!--/email_off-->
       </div>
       <form class="contact-box" data-email={contactEmail} data-locale={locale}>
         <h3>{zh ? '介绍一下你的场景' : 'Tell us about the work'}</h3>

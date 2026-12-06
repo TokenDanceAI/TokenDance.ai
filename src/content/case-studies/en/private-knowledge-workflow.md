@@ -1,5 +1,6 @@
 ---
 title: A private knowledge assistant, designed around permissions
+seoTitle: Private knowledge assistant reference design
 description: A reference design for connecting internal documents, private inference, source citations, and access controls in one knowledge workflow.
 pubDate: 2026-12-06
 translationKey: private-knowledge

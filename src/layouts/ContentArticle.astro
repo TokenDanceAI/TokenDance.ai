@@ -89,7 +89,7 @@ const schema = {
 
 <SiteLayout
   locale={locale}
-  title={data.title}
+  title={data.seoTitle ?? data.title}
   description={data.description}
   noindex={data.noindex}
   alternates={alternates}
