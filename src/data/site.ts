@@ -6,7 +6,7 @@ export const copy = {
     title: 'TokenDance | AI Models into Working Business Systems',
     description:
       'TokenDance turns AI models into working business systems. Our AI FDE services span private LLM deployment, AI agents, integration, evaluation, and adoption.',
-    nav: ['Services', 'Our approach', 'About'],
+    nav: ['Services', 'How we deliver', 'About'],
     contact: 'Let’s talk',
     skip: 'Skip to content',
     headline: ['Making AI work', 'inside real organizations.'],
@@ -27,7 +27,7 @@ export const copy = {
     layers: ['Data & knowledge', 'Models & agents', 'Tools & workflows'],
     nodes: [
       ['Documents', 'Business data', 'Knowledge'],
-      ['Private LLM', 'Agent runtime'],
+      ['AI models', 'Agent runtime'],
       ['Your tools', 'Human approval', 'Business action'],
     ],
     foundation: ['Permissions', 'Evaluation', 'Monitoring'],
@@ -67,7 +67,7 @@ export const copy = {
     ],
     approachTitle: 'AI FDE, from pilot to production.',
     approachText:
-      'Forward-deployed engineering means working alongside your team, close to its users and systems. We scope, build, evaluate, and hand over AI in your business environment.',
+      'Forward-deployed engineering is how we deliver: working alongside your team, close to its users and systems. We define the task, build and evaluate a pilot, then support rollout and everyday use.',
     approachLink: 'How AI FDE works in practice',
     steps: [
       [
@@ -167,7 +167,7 @@ export const copy = {
     layers: ['数据与知识', '模型与智能体', '工具与业务流程'],
     nodes: [
       ['业务文档', '业务数据', '知识库'],
-      ['私有化模型', '智能体运行服务'],
+      ['AI 模型', '智能体运行服务'],
       ['现有工具', '人工审批', '业务操作'],
     ],
     foundation: ['权限控制', '效果评估', '运行监控'],
@@ -194,7 +194,7 @@ export const copy = {
     ],
     approachTitle: '从试点到上线，和你的团队一起交付',
     approachText:
-      'FDE（Forward Deployed Engineering）的重点，是工程师直接参与客户业务。我们和你的团队一起厘清需求，完成模型部署、系统集成和上线交付。',
+      'FDE（Forward-Deployed Engineering）是我们的交付方式：工程师和你的团队一起参与实际业务，从需求和试点做起，完成集成、评估与上线交接，并支持日常使用。',
     approachLink: '了解 AI FDE 的工作方式',
     steps: [
       ['先把需求讲清楚', '确认谁在使用、哪些数据可用、流程卡在哪里，以及试点怎样才算成功。'],
@@ -216,7 +216,7 @@ export const copy = {
       {
         label: '业务流程自动化',
         title: '把重复操作交给智能体',
-        text: '通过现有工具准备资料、查询记录和推进任务。事先明确智能体能做什么、哪些操作需要审批，让执行过程可控、可检查。',
+        text: '接入现有工具，协助团队准备资料、查询记录和跟进任务。事先明确智能体能做什么、哪些操作需要审批，让执行过程可控、可检查。',
         flow: ['业务任务', '智能体与人工审批', '系统中的执行结果'],
         link: 'contact/',
         linkLabel: '聊聊你想改进的流程',

@@ -2,7 +2,9 @@
 
 > An AI FDE company. Making AI work inside real organizations.
 
-TokenDance turns AI models into working business systems by connecting data, tools, permissions, workflows, evaluation, and adoption. Its core value is making AI work inside real organizations.
+TokenDance turns AI models into working business systems by connecting data, tools, permissions, workflows, evaluation, and adoption.
+
+Its delivery approach is forward-deployed engineering: engineers work alongside the customer’s team to define a business task, build and evaluate a pilot, integrate existing systems, and support rollout, handover, and everyday use.
 
 Specific skills and services include private large language model deployment and optimization, AI agent development, system integration, evaluation, production deployment, and team handover. These services support the broader goal of making AI useful in everyday organizational work.
 

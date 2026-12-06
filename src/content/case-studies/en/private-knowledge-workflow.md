@@ -1,16 +1,18 @@
 ---
 title: A private knowledge assistant, designed around permissions
 seoTitle: Private knowledge assistant reference design
-description: A reference design for connecting internal documents, private inference, source citations, and access controls in one knowledge workflow.
+description: A reference design showing how AI models become a usable knowledge assistant through permission-aware retrieval, private inference, evaluation, and handover.
 pubDate: 2026-12-06
 translationKey: private-knowledge
-client: Reference organization
-industry: Internal knowledge and research
+client: Internal teams (illustrative)
+industry: Internal knowledge retrieval
 illustrative: true
-tags: [Private LLMs, Knowledge agents]
+tags: [Private LLM deployment, Knowledge assistants]
 ---
 
 This illustrative case explores a common starting point: colleagues spend time finding and comparing information across internal documents. It describes a proposed system and its acceptance checks. It does not report a customer deployment or measured outcomes.
+
+The goal is a knowledge assistant the team can use in everyday work. Private inference and retrieval are supporting services; permissions, source references, evaluation, and operating responsibility make them part of a usable business system. The proposed delivery follows the same AI FDE approach: define the task with the team, build a pilot, evaluate it, and prepare for rollout and handover.
 
 ## The workflow to improve
 

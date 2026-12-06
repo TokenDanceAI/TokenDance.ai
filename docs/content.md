@@ -2,6 +2,18 @@
 
 Blog and Case studies retain the original Astro template's Markdown/MDX collections and follow CiteVra's localized list/detail routing. They use TokenDance's own components and content. No template customers, testimonials, or performance numbers are published.
 
+## Editorial positioning
+
+Keep three levels distinct in both languages:
+
+- **Core value:** Making AI work inside real organizations; turning AI models into working business systems. Chinese: “让 AI 真正用起来，把模型变成可用的业务系统。”
+- **Delivery approach:** AI FDE / forward-deployed engineering. Work alongside the customer's team from defining the task and pilot through integration, evaluation, rollout, handover, and everyday use.
+- **Specific services:** private LLM deployment and optimization, AI agent development, data and tool integration, evaluation, and operations. Select these around the business need.
+
+Company introductions and author bios lead with the value. Explain FDE as a delivery approach. Technical guides and reference designs may focus on a particular service while showing its role in a usable business system; they do not need to repeat the full company introduction.
+
+Write Chinese for Chinese readers. Use “AI 智能体”, “业务流程”, “日常使用”, and “运维责任” where appropriate. Keep the term AI FDE with a plain-language explanation rather than translating it as “前沿部署工程”. Describe adoption as whether a team actually uses the system, rather than “团队采用”. Keep technical terms when they clarify the task, not as literal translations in headings or calls to action.
+
 ## Add a post
 
 Add a `.md` or `.mdx` file under `src/content/blog/en/` or `src/content/blog/zh/`. Nested folders are supported. A file such as `en/model-guide.md` publishes at `/blog/model-guide/`; its Chinese counterpart publishes under `/zh/blog/`.

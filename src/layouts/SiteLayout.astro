@@ -25,7 +25,9 @@ const {
   languageHref,
   ogType = 'website',
   image = '/social-preview.png',
-  imageAlt = 'TokenDance — Making AI work inside real organizations',
+  imageAlt = locale === 'zh'
+    ? 'TokenDance：让 AI 真正用起来，把模型变成业务系统'
+    : 'TokenDance — Making AI work inside real organizations',
   publishedTime,
   modifiedTime,
 } = Astro.props;

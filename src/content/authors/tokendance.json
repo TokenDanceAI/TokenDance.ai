@@ -3,8 +3,8 @@
   "type": "Organization",
   "role": "An AI FDE company",
   "bio": {
-    "en": "We connect private language models and AI agents to the data, tools, permissions, and workflows of real organizations.",
-    "zh": "我们将私有化大模型和 AI Agent 连接到组织的数据、工具、权限与工作流。"
+    "en": "TokenDance is an AI FDE company. We turn AI models into working business systems by connecting data, tools, permissions, workflows, evaluation, and adoption.",
+    "zh": "TokenDance 是一家 AI FDE 公司，帮助企业把 AI 模型变成可用的业务系统，让 AI 融入团队的日常工作。"
   },
   "social": { "website": "https://tokendance.ai/", "github": "https://github.com/TokenDanceAI" }
 }

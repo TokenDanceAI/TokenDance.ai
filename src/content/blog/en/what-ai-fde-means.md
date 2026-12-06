@@ -1,14 +1,18 @@
 ---
 title: What AI FDE means in practice
-description: An AI model becomes useful when it connects to the way an organization works. A practical introduction to forward-deployed engineering.
+description: How TokenDance turns AI models into working business systems through AI FDE delivery, from defining a task to integration, evaluation, and everyday use.
 pubDate: 2026-12-06
 translationKey: ai-fde
-tags: [FDE, AI agents]
+tags: [AI FDE, AI agents]
 ---
 
 An impressive model response is a starting point. A working business system also needs to know which information it can use, which actions it may take, and when a person should make the decision.
 
-AI forward-deployed engineering brings those questions into the implementation. The engineer works close to the people, data, and constraints of a particular organization. At TokenDance, that connects private model deployment and optimization with the development, deployment, and application of AI agents.
+TokenDance turns AI models into working business systems that teams can use, evaluate, and improve. This is what we mean by making AI work inside real organizations.
+
+AI FDE, or forward-deployed engineering, is how we deliver that work. Engineers work alongside the customer’s team, close to its people, data, tools, and constraints. The process runs from defining a task and building a pilot through integration, evaluation, rollout, and everyday use.
+
+Private LLM deployment and optimization, AI agent development, and data and tool integration are services we use where the project needs them. The business task determines which services are useful and how they fit together.
 
 ## Start with one workflow
 

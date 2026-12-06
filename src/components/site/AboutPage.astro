@@ -32,12 +32,7 @@ const root = zh ? '/zh/' : '/';
     </section>
     <section class="page-grid">
       <div>
-        <h2>{zh ? '与组织一起，把系统做出来。' : 'Working alongside your organization.'}</h2>
-        <p>
-          {zh
-            ? '我们的服务覆盖大模型私有化部署与优化、AI 智能体开发、数据和工具集成，以及效果评估、上线运维与团队交接。具体方案围绕业务需求展开，让 AI 融入日常工作。'
-            : 'Our services include private LLM deployment and optimization, AI agent development, data and tool integration, evaluation, operations, and team handover. We shape the work around the business need and everyday use.'}
-        </p>
+        <h2>{zh ? '交付方式：和你的团队一起做' : 'How we deliver: alongside your team.'}</h2>
         <p>
           {zh
             ? 'FDE（Forward-Deployed Engineering）强调工程师直接参与客户业务。我们贴近使用者和现有系统开展工作，根据实际需求做工程决策，完成从开发到上线使用的交付。'
@@ -45,8 +40,14 @@ const root = zh ? '/zh/' : '/';
         </p>
         <p>
           {zh
-            ? '从一个明确的工作流开始，在你的基础设施和业务约束内构建，通过评估持续改进，再让团队真正用起来。'
-            : 'Start with a defined workflow. Build within your infrastructure and business constraints. Improve through evaluation, then help the team make it part of everyday work.'}
+            ? '先选一项具体业务，明确使用者、可用数据和验收标准，再完成试点、系统集成和上线交接。上线后继续结合评估与反馈改进，让团队能够使用和维护系统。'
+            : 'Start with one business task, its users, available data, and acceptance criteria. Build and evaluate a pilot, integrate it with existing systems, then support rollout, handover, and everyday use.'}
+        </p>
+        <h2>{zh ? '服务内容：围绕业务需求组合' : 'Services shaped around the business need.'}</h2>
+        <p>
+          {zh
+            ? '根据项目需要，提供大模型私有化部署与优化、AI 智能体开发、数据和工具集成，以及效果评估、上线运维与团队交接。先明确要解决的问题，再选择合适的技术和服务。'
+            : 'Depending on the project, our services include private LLM deployment and optimization, AI agent development, data and tool integration, evaluation, operations, and team handover. We choose the technology and services around the task.'}
         </p>
         <a class="button" href={`${root}contact/`}>
           {zh ? '聊聊你的业务场景' : 'Tell us about your workflow'}

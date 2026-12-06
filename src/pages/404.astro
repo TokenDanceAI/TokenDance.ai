@@ -4,10 +4,17 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 
 <SiteLayout locale="en" title="Page not found" noindex>
   <section class="shell subpage-hero">
-    <h1>This page isn’t here.</h1>
-    <p class="lead">Let’s get you back to work.</p>
+    <h1>
+      Page not found <span lang="zh-Hans">/ 页面不存在</span>
+    </h1>
+    <p class="lead">
+      Choose a homepage to continue. <span lang="zh-Hans">请选择首页继续浏览。</span>
+    </p>
     <a class="button" href="/" style="margin-top:32px">
-      Back to TokenDance
+      English homepage
+    </a>
+    <a class="button" href="/zh/" lang="zh-Hans" style="margin-top:16px">
+      返回中文首页
     </a>
   </section>
 </SiteLayout>

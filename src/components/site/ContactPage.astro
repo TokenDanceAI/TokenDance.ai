@@ -14,22 +14,22 @@ const zh = locale === 'zh';
   title={zh ? '联系我们' : 'Contact'}
   description={
     zh
-      ? '与 TokenDance 交流私有化模型部署、Agent 开发或 AI 业务应用需求。从一个真实工作流开始。'
-      : 'Talk to TokenDance about private model deployment, AI agents, or a business workflow. Start with a real problem.'
+      ? '想让 AI 融入团队的日常工作？联系 TokenDance，从具体业务问题出发，讨论如何把模型变成可用的业务系统，再确定试点范围、集成方案和所需服务。'
+      : 'Talk to TokenDance about turning AI models into working business systems. Define a business task, pilot scope, integrations, and the services you need.'
   }
 >
   <div class="shell">
     <section class="subpage-hero">
-      <h1>{zh ? '从你的真实问题开始。' : 'What should AI help your team do?'}</h1>
+      <h1>{zh ? '你希望 AI 帮团队解决什么问题？' : 'What should AI help your team do?'}</h1>
       <p class="lead">
         {zh
-          ? '一个工作流、一个瓶颈，或者一个待验证的想法，都可以成为起点。'
-          : 'A workflow, a bottleneck, or an idea to test. That’s a good place to start.'}
+          ? '从一项具体业务开始，聊聊怎样把 AI 模型做成团队用得上的系统。我们会一起厘清需求，再确定试点范围和所需服务。'
+          : 'Start with one business task and how AI could become part of your team’s work. Together we can define the need, pilot scope, and services required.'}
       </p>
     </section>
     <section class="page-grid">
       <div class="contact-aside">
-        <h2>{zh ? '一起厘清值得做的事。' : 'Let’s find a useful starting point.'}</h2>
+        <h2>{zh ? '先聊需求，再定方案' : 'Let’s define the task before the solution.'}</h2>
         <p>
           {zh
             ? '直接发邮件，或填写表单把需求发给我们。以下信息有助于我们更快理解你的场景：'
@@ -102,7 +102,7 @@ const zh = locale === 'zh';
             required
           />
           <label for="organization">
-            {zh ? '组织或团队（选填）' : 'Organization or team (optional)'}
+            {zh ? '公司或团队（选填）' : 'Organization or team (optional)'}
           </label>
           <input
             id="organization"

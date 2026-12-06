@@ -2,15 +2,15 @@ export const contentCopy = {
   en: {
     blog: {
       label: 'Blog',
-      title: 'Notes from the work.',
+      title: 'Making AI work: methods and practice.',
       description:
-        'Ideas and practical guides on private language models, business AI agents, and forward-deployed engineering.',
+        'Practical guides to turning AI models into working business systems: AI FDE delivery, model deployment, agents, integration, and evaluation.',
     },
     'case-studies': {
       label: 'Case studies',
-      title: 'From a model to a workflow.',
+      title: 'From AI models to business systems.',
       description:
-        'Explore how data, permissions, tools, and evaluation come together in an AI system. Reference designs are clearly labeled.',
+        'Explore how AI models become working business systems through workflow design, integration, evaluation, and handover. Reference designs are clearly labeled.',
     },
     home: 'Home',
     search: 'Search articles',
@@ -36,7 +36,7 @@ export const contentCopy = {
     client: 'Organization',
     industry: 'Application',
     results: 'Results',
-    contact: 'Have a workflow in mind?',
+    contact: 'What should AI help your organization do?',
     cta: 'Discuss your use case',
     rss: 'Subscribe via RSS',
     back: 'Back to all articles',
@@ -44,15 +44,15 @@ export const contentCopy = {
   zh: {
     blog: {
       label: '博客',
-      title: '让实践成为经验。',
+      title: '让 AI 真正用起来：方法与实践',
       description:
-        '关于私有化大模型、业务 AI Agent 和前沿部署工程的思考与实践指南。从场景选择、数据权限到效果评估与上线交接，记录把模型变成业务系统的方法。',
+        '分享把 AI 模型变成可用业务系统的实践方法，涵盖 AI FDE 交付、模型部署、智能体开发、系统集成与效果评估。从具体任务出发，讨论如何让 AI 融入团队的日常工作。',
     },
     'case-studies': {
       label: '案例研究',
-      title: '从模型到真实工作流。',
+      title: '从 AI 模型到业务系统',
       description:
-        '了解数据、权限、工具和评估如何组成可用的 AI 系统。方案示例均有明确标注。从一个明确工作流出发，讨论系统架构、试点评估和团队交接，不预设未经验证的业务收益。',
+        '围绕具体业务，说明如何把模型、数据、权限和工具连接成可用的系统。通过需求分析、系统设计、试点评估和上线交接，呈现交付过程。参考方案会明确标注。',
     },
     home: '首页',
     search: '搜索文章',
@@ -63,9 +63,9 @@ export const contentCopy = {
     all: '所有主题',
     read: '阅读文章',
     view: '查看案例',
-    count: ['篇内容', '篇内容'],
+    count: ['篇文章', '篇文章'],
     caseCount: ['个案例', '个案例'],
-    empty: '没有找到匹配内容，请尝试其他关键词或主题。',
+    empty: '没有找到匹配文章，请尝试其他关键词或主题。',
     reset: '清除筛选',
     contents: '本文目录',
     published: '发布于',
@@ -73,13 +73,13 @@ export const contentCopy = {
     minutes: '分钟阅读',
     related: '继续阅读',
     example: '方案示例',
-    exampleNote: '本文为参考设计，不代表已交付的客户项目，也不包含实测效果承诺。',
-    client: '组织',
+    exampleNote: '本文是参考方案，并非已交付的客户项目，也未提供实测结果。',
+    client: '机构或团队',
     industry: '应用方向',
-    results: '交付效果',
-    contact: '有一个工作流想要改进？',
+    results: '项目成果',
+    contact: '你希望 AI 帮团队解决什么问题？',
     cta: '聊聊你的业务场景',
     rss: '通过 RSS 订阅',
-    back: '返回内容列表',
+    back: '返回文章列表',
   },
 };
