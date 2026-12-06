@@ -27,3 +27,21 @@ Browser checks include filtering and empty-state recovery, article language swit
 ## Deployment
 
 Cloudflare Pages remains connected to `TokenDanceAI/TokenDance.ai`, production branch `main`. The build command stays `npm run check && npm run build && npm run verify`; verification now includes the publication tests and expanded generated-site audit. Final production HTTP/TLS, redirect, and deployment-check results are recorded with the release verification.
+
+## Release verification
+
+Verified the deployed website for source commit `af42849b3c485111312548a1307f29e2b2e13b55`. Cloudflare deployment: `e5054e75-dc04-4233-96c4-24166552ac09`.
+
+- [GitHub build](https://github.com/TokenDanceAI/TokenDance.ai/actions/runs/47636330943/job/146040254121): success, including the real content-publication fixtures.
+- [SEO lint](https://github.com/TokenDanceAI/TokenDance.ai/actions/runs/47636330857/job/146040253728): success.
+- Cloudflare Pages automatic deployment: success.
+- Repeated all 108 page/width checks on the formal HTTPS domain: zero overflow, broken images, or desktop navigation overlap. Also verified actual viewport sizes.
+- Live filtering, empty-state recovery, topic selection, article translation, mobile navigation, and contents anchors worked; no browser console errors were recorded.
+- 44 network checks: 37 HTTP 200 responses, two expected HTTP 301 redirects, two expected HTTP 308 trailing-slash redirects, and three correct HTTP 404 responses. HTTPS certificate validation succeeded for every HTTPS request.
+- The 39 generated-response comparisons matched the local build after removing only the documented `email_off` control comments that Cloudflare strips. The comparisons include every public HTML page, RSS feeds, sitemap files, crawler files, assets/fonts, and all three 404 response bodies.
+- Unknown root, blog, and Chinese paths return the custom noindex 404 page. `/blog` and `/case-studies` redirect to their own trailing-slash URLs, rather than the homepage. HTTP redirects to HTTPS; `www` remains accessible with the apex as canonical.
+- Public email links are present in the raw HTML and are no longer rewritten to script-dependent email-protection URLs. The two external links (GitHub organization and Cloudflare privacy policy) returned HTTP 200 with valid HTTPS.
+
+[Cloudflare documents the per-address email markup](https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/#prevent-cloudflare-from-obfuscating-email). Its removal is an expected CDN transformation, rather than a change to the published article content.
+
+The final documentation-only commit records these results; it does not change website output. Search engine indexing and ranking are outside these technical acceptance checks.
