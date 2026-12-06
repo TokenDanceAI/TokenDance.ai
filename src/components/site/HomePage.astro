@@ -1,0 +1,252 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import SystemDiagram from './SystemDiagram.astro';
+import { copy, type Locale } from '../../data/site';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const c = copy[locale];
+const root = locale === 'zh' ? '/zh/' : '/';
+---
+
+<SiteLayout locale={locale}>
+  <Fragment slot="head">
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([question, answer]) => ({
+          '@type': 'Question',
+          name: question,
+          acceptedAnswer: { '@type': 'Answer', text: answer },
+        })),
+      })}
+    ></script>
+  </Fragment>
+  <section class="hero shell">
+    <div class="hero-topline">
+      <span>An AI FDE company</span>
+      <span>Models → Systems → Impact</span>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>
+          {c.headline[0]}
+          <br />
+          <span>{c.headline[1]}</span>
+        </h1>
+        <p class="hero-intro">{c.intro}</p>
+        <div class="hero-actions">
+          <a class="button green" href={`${root}contact/`}>
+            {c.primary}
+          </a>
+          <a class="text-link" href="#approach">
+            {c.secondary}
+          </a>
+        </div>
+        <p class="hero-note">{c.heroNote}</p>
+      </div>
+      <div class="hero-system">
+        <div class="system-title">
+          <span>{c.diagramTitle}</span>
+          <strong>{c.diagramSub}</strong>
+        </div>
+        <SystemDiagram locale={locale} />
+      </div>
+    </div>
+    <div class="connection-strip">
+      <p>{c.bridge}</p>
+      <div>
+        {c.connections.map((word) => (
+          <span>{word}</span>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section id="capabilities" class="capabilities shell section-space">
+    <div class="section-heading" data-reveal>
+      <h2>{c.capabilities}</h2>
+      <p>{c.capabilitiesIntro}</p>
+    </div>
+    <div class="service-list">
+      {c.services.map((service, i) => (
+        <article class="service" data-reveal>
+          <div class:list={['service-art', service.visual]} aria-hidden="true">
+            {i === 0 && (
+              <div class="deploy-art">
+                <div class="server">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <b>LLM</b>
+                </div>
+                <div class="private-ring"></div>
+                <div class="art-caption">
+                  {locale === 'zh' ? '在你的数据边界内' : 'Within your data boundary'}
+                </div>
+              </div>
+            )}
+            {i === 1 && (
+              <div class="agent-art">
+                <div class="agent-center">Agent</div>
+                <div class="agent-node n1">{locale === 'zh' ? '知识' : 'Knowledge'}</div>
+                <div class="agent-node n2">{locale === 'zh' ? '工具' : 'Tools'}</div>
+                <div class="agent-node n3">{locale === 'zh' ? '审核' : 'Review'}</div>
+                <div class="agent-node n4">{locale === 'zh' ? '行动' : 'Action'}</div>
+                <svg viewBox="0 0 400 260">
+                  <path d="M100 65 200 130 300 65M100 195 200 130 300 195" />
+                </svg>
+              </div>
+            )}
+            {i === 2 && (
+              <div class="operation-art">
+                <div class="ops-loop">
+                  <span>{locale === 'zh' ? '构建' : 'Build'}</span>
+                  <span>{locale === 'zh' ? '评估' : 'Evaluate'}</span>
+                  <span>{locale === 'zh' ? '采用' : 'Adopt'}</span>
+                </div>
+                <div class="ops-check">
+                  <svg viewBox="0 0 40 40">
+                    <path d="m9 20 8 8 15-16" />
+                  </svg>
+                </div>
+                <p>{locale === 'zh' ? '持续反馈，持续改进' : 'A continuous feedback loop'}</p>
+              </div>
+            )}
+          </div>
+          <div class="service-copy">
+            <p class="service-name">{service.name}</p>
+            <h3>{service.title}</h3>
+            <p>{service.text}</p>
+            <ul>
+              {service.tags.map((tag) => (
+                <li>{tag}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section id="approach" class="approach section-space">
+    <div class="shell approach-grid">
+      <div data-reveal>
+        <h2>{c.approachTitle}</h2>
+        <p class="approach-intro">{c.approachText}</p>
+        <div class="fde-mark" aria-hidden="true">
+          FDE
+          <span>
+            Forward-deployed
+            <br />
+            engineering
+          </span>
+        </div>
+      </div>
+      <div class="steps">
+        {c.steps.map(([title, text, outcome]) => (
+          <article class="step" data-reveal>
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <span class="outcome">{outcome}</span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section id="applications" class="applications shell section-space">
+    <div class="section-heading" data-reveal>
+      <h2>{c.useTitle}</h2>
+      <p>{c.useIntro}</p>
+    </div>
+    <div class="workflow-explorer" data-reveal>
+      <div
+        class="workflow-selector"
+        role="group"
+        aria-label={locale === 'zh' ? '选择应用场景' : 'Choose an application'}
+      >
+        {c.useCases.map((use, i) => (
+          <button
+            type="button"
+            data-workflow={i}
+            aria-pressed={i === 0}
+            aria-controls={`workflow-${i}`}
+          >
+            {use.label}
+            <span aria-hidden="true">+</span>
+          </button>
+        ))}
+      </div>
+      <div class="workflow-panels">
+        {c.useCases.map((use, i) => (
+          <article class="workflow-panel" id={`workflow-${i}`} hidden={i !== 0}>
+            <div>
+              <p class="workflow-label">{c.illustration}</p>
+              <h3>{use.title}</h3>
+              <p>{use.text}</p>
+            </div>
+            <div class="workflow-flow">
+              <span>{use.input}</span>
+              <span class="flow-connector" aria-hidden="true"></span>
+              <strong>{locale === 'zh' ? '模型 + 业务上下文' : 'Model + business context'}</strong>
+              <span class="flow-connector" aria-hidden="true"></span>
+              <span>{use.output}</span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="faq shell section-space">
+    <h2 data-reveal>{c.faqTitle}</h2>
+    <div>
+      {c.faqs.map(([q, a]) => (
+        <details data-reveal>
+          <summary>
+            {q}
+            <span aria-hidden="true">+</span>
+          </summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+  <section class="closing">
+    <div class="shell closing-grid">
+      <h2 data-reveal>
+        {c.closing[0]}
+        <br />
+        {c.closing[1]}
+      </h2>
+      <div data-reveal>
+        <p>{c.closingText}</p>
+        <a class="button" href={`${root}contact/`}>
+          {c.primary}
+        </a>
+      </div>
+    </div>
+  </section>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-workflow]').forEach((button) => {
+      button.addEventListener('click', () => {
+        document
+          .querySelectorAll('[data-workflow]')
+          .forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        document
+          .querySelectorAll<HTMLElement>('.workflow-panel')
+          .forEach((panel) => (panel.hidden = panel.id !== button.getAttribute('aria-controls')));
+      });
+    });
+  </script>
+  <noscript>
+    <style>
+      .workflow-panel[hidden] {
+        display: grid !important;
+      }
+      .workflow-selector {
+        display: none;
+      }
+    </style>
+  </noscript>
+</SiteLayout>

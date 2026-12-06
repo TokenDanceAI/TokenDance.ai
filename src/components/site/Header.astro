@@ -1,0 +1,51 @@
+---
+import Mark from './Mark.astro';
+import { copy, type Locale } from '../../data/site';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const c = copy[locale];
+const root = locale === 'zh' ? '/zh/' : '/';
+const clean = Astro.url.pathname.includes('404')
+  ? '/'
+  : Astro.url.pathname.replace(/^\/zh\/?/, '/');
+const alternate = locale === 'zh' ? clean : `/zh${clean}`;
+---
+
+<header class="site-header shell">
+  <a class="brand" href={root} aria-label="TokenDance home">
+    <Mark />
+    <span>TokenDance</span>
+  </a>
+  <nav class="desktop-nav" aria-label={locale === 'zh' ? '主导航' : 'Main navigation'}>
+    <a href={`${root}#capabilities`}>{c.nav[0]}</a>
+    <a href={`${root}#approach`}>{c.nav[1]}</a>
+    <a href={`${root}about/`}>{c.nav[2]}</a>
+  </nav>
+  <div class="header-actions">
+    <a
+      class="language"
+      href={alternate}
+      lang={locale === 'zh' ? 'en' : 'zh-Hans'}
+      aria-label={locale === 'zh' ? 'Switch to English' : '切换到中文'}
+    >
+      {locale === 'zh' ? 'EN' : '中文'}
+    </a>
+    <a class="button small" href={`${root}contact/`}>
+      {c.contact}
+    </a>
+  </div>
+  <details class="mobile-menu">
+    <summary aria-label={locale === 'zh' ? '打开导航菜单' : 'Open navigation menu'}>
+      <span></span>
+      <span></span>
+    </summary>
+    <nav aria-label={locale === 'zh' ? '移动导航' : 'Mobile navigation'}>
+      <a href={`${root}#capabilities`}>{c.nav[0]}</a>
+      <a href={`${root}#approach`}>{c.nav[1]}</a>
+      <a href={`${root}about/`}>{c.nav[2]}</a>
+      <a href={`${root}contact/`}>{c.contact}</a>
+    </nav>
+  </details>
+</header>

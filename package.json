@@ -2,8 +2,8 @@
   "name": "tokendance-ai",
   "type": "module",
   "version": "0.1.0",
-  "description": "The ultimate open-source Astro theme for B2B/SaaS marketing websites with advanced SEO, GEO & AEO optimization.",
-  "author": "David Rueda",
+  "description": "TokenDance \u2014 an AI FDE company. Private LLM deployment, optimization, and business AI agents.",
+  "author": "TokenDance",
   "license": "MIT",
   "keywords": [
     "astro",
@@ -24,7 +24,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check": "astro check",
+    "verify": "node scripts/verify-site.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",

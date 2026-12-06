@@ -1,0 +1,109 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { contactEmail, type Locale } from '../../data/site';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+---
+
+<SiteLayout
+  locale={locale}
+  title={zh ? '联系我们' : 'Contact'}
+  description={
+    zh
+      ? '与 TokenDance 交流私有化模型部署、Agent 开发或 AI 业务应用需求。从一个真实工作流开始。'
+      : 'Talk to TokenDance about private model deployment, AI agents, or a business workflow. Start with a real problem.'
+  }
+>
+  <div class="shell">
+    <section class="subpage-hero">
+      <h1>{zh ? '从你的真实问题开始。' : 'What should AI help your team do?'}</h1>
+      <p class="lead">
+        {zh
+          ? '一个工作流、一个瓶颈，或者一个待验证的想法，都可以成为起点。'
+          : 'A workflow, a bottleneck, or an idea to test. That’s a good place to start.'}
+      </p>
+    </section>
+    <section class="page-grid">
+      <div class="contact-aside">
+        <h2>{zh ? '一起厘清值得做的事。' : 'Let’s find a useful starting point.'}</h2>
+        <p>
+          {zh
+            ? '直接发邮件，或填写旁边的信息生成邮件草稿。以下信息有助于我们更快理解你的需求：'
+            : 'Email us directly, or use the form to prepare an email draft. A little context helps us understand the work:'}
+        </p>
+        <ul>
+          {(zh
+            ? [
+                '团队希望完成什么任务',
+                '数据、工具与部署环境',
+                '需要遵守的权限和业务约束',
+                '怎样的结果才算成功',
+              ]
+            : [
+                'What your team wants to accomplish',
+                'Your data, tools, and deployment environment',
+                'Permissions and business constraints',
+                'What a successful outcome looks like',
+              ]
+          ).map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+        <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+      </div>
+      <form class="contact-box" data-email={contactEmail} data-locale={locale}>
+        <h3>{zh ? '介绍一下你的场景' : 'Tell us about the work'}</h3>
+        <label for="name">{zh ? '你的称呼' : 'Your name'}</label>
+        <input id="name" name="name" autocomplete="name" maxlength="120" required />
+        <label for="organization">
+          {zh ? '组织或团队（选填）' : 'Organization or team (optional)'}
+        </label>
+        <input id="organization" name="organization" autocomplete="organization" maxlength="200" />
+        <label for="message">{zh ? '你想解决什么问题？' : 'What would you like to solve?'}</label>
+        <textarea id="message" name="message" required maxlength="5000" rows="5"></textarea>
+        <button class="button" type="submit">
+          {zh ? '在邮件应用中打开草稿' : 'Open draft in email app'}
+        </button>
+        <p class="form-note">
+          {zh
+            ? '这会打开你的邮件应用。网站不会提交或保存表单内容；请在邮件应用中确认并发送。'
+            : 'This opens your email app. The website does not submit or store this form; review and send the draft in your email app.'}
+        </p>
+        <p class="form-note" role="status" id="draft-status"></p>
+        <noscript>
+          <p class="form-note">
+            {zh
+              ? '请使用左侧邮箱直接联系我们。'
+              : 'Please contact us using the email address on this page.'}
+          </p>
+        </noscript>
+      </form>
+    </section>
+  </div>
+  <script>
+    document.querySelector<HTMLFormElement>('.contact-box')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.currentTarget as HTMLFormElement;
+      const data = new FormData(form);
+      const zh = form.dataset.locale === 'zh';
+      const name = String(data.get('name') ?? '').trim();
+      const org = String(data.get('organization') ?? '').trim();
+      const message = String(data.get('message') ?? '').trim();
+      if (!name || !message) {
+        document.getElementById('draft-status')!.textContent = zh
+          ? '请填写称呼和需求。'
+          : 'Please enter your name and the problem to solve.';
+        return;
+      }
+      const subject = zh ? 'TokenDance 业务场景交流' : 'A workflow to explore with TokenDance';
+      const body = `${zh ? '称呼' : 'Name'}: ${name}\n${zh ? '组织' : 'Organization'}: ${org}\n\n${message}`;
+      window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      document.getElementById('draft-status')!.textContent = zh
+        ? '已请求打开邮件草稿。如果邮件应用未启动，请使用页面上的邮箱。'
+        : 'Email draft requested. If your email app did not open, use the email address on this page.';
+    });
+  </script>
+</SiteLayout>

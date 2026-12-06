@@ -1,0 +1,85 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { contactEmail, type Locale } from '../../data/site';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const sections = zh
+  ? [
+      [
+        '网站访问',
+        '本网站用于介绍 TokenDance 的业务。网站不提供注册、登录、在线支付，也不部署第三方分析或广告追踪脚本。',
+      ],
+      [
+        '表单与邮件',
+        '联系表单在浏览器内生成 mailto 邮件草稿，不向网站服务器提交或保存表单内容。只有你在邮件应用中发送邮件后，内容才会通过你的邮件服务发送到我们的联系邮箱。请勿在首次联系中提供密码、密钥或其他敏感信息。',
+      ],
+      [
+        '托管与技术数据',
+        '网站由 Cloudflare 托管。提供和保护网站服务可能涉及 IP 地址、请求时间及浏览器信息等技术数据的处理，具体以 Cloudflare 的相关说明为准。',
+      ],
+      [
+        'Cookie 与本地存储',
+        '本网站的应用代码不设置分析或营销 Cookie，也不使用本地存储保存联系表单。基础设施服务可能根据其自身的安全配置处理必要数据。',
+      ],
+      ['联系', '如对本网站的信息处理方式有疑问，请通过以下邮箱联系：'],
+    ]
+  : [
+      [
+        'Visiting this website',
+        'This website introduces TokenDance’s services. It does not offer registration, login, or online payments, and it does not embed third-party analytics or advertising scripts.',
+      ],
+      [
+        'Forms and email',
+        'The contact form prepares a mailto draft in your browser. It does not submit or store form content on the website server. Content is sent through your email service only when you send the message in your email app. Please do not include passwords, API keys, or other sensitive information in an initial inquiry.',
+      ],
+      [
+        'Hosting and technical data',
+        'Cloudflare hosts this website. Delivering and protecting the site may involve processing technical data such as IP addresses, request times, and browser information, under Cloudflare’s applicable policies.',
+      ],
+      [
+        'Cookies and local storage',
+        'The website’s application code does not set analytics or marketing cookies, or use local storage to retain the contact form. Infrastructure services may process necessary data under their own security configurations.',
+      ],
+      ['Questions', 'If you have questions about information handling on this website, contact:'],
+    ];
+---
+
+<SiteLayout
+  locale={locale}
+  title={zh ? '隐私说明' : 'Website privacy'}
+  description={
+    zh
+      ? 'TokenDance 官网的托管、联系表单与技术数据处理说明。'
+      : 'How the TokenDance website handles contact forms, hosting, and technical data.'
+  }
+>
+  <div class="shell">
+    <section class="subpage-hero">
+      <h1>{zh ? '网站隐私说明' : 'Website privacy'}</h1>
+      <p class="lead">
+        {zh
+          ? '更新日期：2026 年 12 月 6 日。此说明适用于 tokendance.ai 官网。'
+          : 'Updated December 6, 2026. This notice applies to the tokendance.ai website.'}
+      </p>
+    </section>
+    <article class="privacy-copy">
+      {sections.map(([title, text]) => (
+        <section>
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </section>
+      ))}
+      <a class="text-link" href={`mailto:${contactEmail}`}>
+        {contactEmail}
+      </a>
+      <p style="margin-top:30px">
+        <a class="text-link" href="https://www.cloudflare.com/privacypolicy/">
+          Cloudflare {zh ? '隐私政策' : 'Privacy Policy'}
+        </a>
+      </p>
+    </article>
+  </div>
+</SiteLayout>

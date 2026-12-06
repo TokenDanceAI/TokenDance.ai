@@ -1,17 +1,17 @@
-# Astro SEO Theme
+# TokenDance
 
-> The ultimate open-source Astro theme for B2B/SaaS marketing websites with advanced SEO, GEO & AEO optimization.
+> An AI FDE company. Making AI work inside real organizations.
 
-## About
-Astro SEO Theme is an open-source website template built with Astro, Tailwind CSS, and React. It is specifically designed to provide perfect Lighthouse scores, Semantic HTML, and Generative Engine Optimization (GEO) out of the box.
+TokenDance focuses on the private deployment and optimization of large language models, and the development, deployment, and application of AI agents. We turn AI models into working business systems by connecting data, tools, permissions, workflows, evaluation, and adoption.
 
-## Key Technical Features
-- Built on Astro 5.0 and Tailwind CSS v4.
-- Generates 100/100 Lighthouse SEO and Accessibility scores.
-- Implements comprehensive Schema.org JSON-LD structured data.
-- Includes a fully responsive, CSS-only megamenu and zero-JS mobile navigation.
-- Native multi-language (i18n) support with automatic `hreflang` tag generation.
+## Official pages
+- [Home](https://tokendance.ai/)
+- [About](https://tokendance.ai/about/)
+- [Contact](https://tokendance.ai/contact/)
+- [中文官网](https://tokendance.ai/zh/)
+- [Privacy](https://tokendance.ai/privacy/)
 
-## Resources
-- [GitHub Repository](https://github.com/druedaro/astro-seo-theme)
-- [Live Demo](https://astro-seo-theme.vercel.app)
+## Contact
+agioracle@gmail.com
+
+Application examples on the website are illustrative and are not customer case studies or performance claims.

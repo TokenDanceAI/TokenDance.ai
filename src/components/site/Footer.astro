@@ -1,0 +1,31 @@
+---
+import { copy, contactEmail, type Locale } from '../../data/site';
+import Mark from './Mark.astro';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const c = copy[locale];
+const root = locale === 'zh' ? '/zh/' : '/';
+---
+
+<footer class="site-footer shell">
+  <div class="footer-top">
+    <a class="brand" href={root}>
+      <Mark />
+      TokenDance
+    </a>
+    <p>{c.footerLine}</p>
+    <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+  </div>
+  <div class="footer-bottom">
+    <span>
+      © {new Date().getFullYear()} TokenDance. {c.rights}
+    </span>
+    <div>
+      <a href={`${root}about/`}>{c.nav[2]}</a>
+      <a href={`${root}privacy/`}>{c.privacy}</a>
+      <a href="https://github.com/TokenDanceAI">GitHub</a>
+    </div>
+  </div>
+</footer>

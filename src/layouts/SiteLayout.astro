@@ -1,0 +1,100 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/site.css';
+import { copy, type Locale } from '../data/site';
+import Header from '../components/site/Header.astro';
+import Footer from '../components/site/Footer.astro';
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { locale, title, description, noindex = false } = Astro.props;
+const c = copy[locale];
+const path = Astro.url.pathname.replace(/^\/zh\/?/, '/');
+const cleanPath = path === '/' ? '/' : `${path.replace(/\/$/, '')}/`;
+const en = new URL(cleanPath, Astro.site).href;
+const zh = new URL(`/zh${cleanPath}`, Astro.site).href;
+const canonical = locale === 'zh' ? zh : en;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': 'https://tokendance.ai/#organization',
+      name: 'TokenDance',
+      url: 'https://tokendance.ai/',
+      logo: 'https://tokendance.ai/favicon.svg',
+      description: copy.en.description,
+    },
+    {
+      '@type': 'WebSite',
+      name: 'TokenDance',
+      url: canonical,
+      inLanguage: c.lang,
+      publisher: { '@id': 'https://tokendance.ai/#organization' },
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang={c.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171c19" />
+    <title>{title ? `${title} | TokenDance` : c.title}</title>
+    <meta name="description" content={description ?? c.description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+    {!noindex && (
+      <>
+        <link rel="alternate" hreflang="en" href={en} />
+        <link rel="alternate" hreflang="zh-Hans" href={zh} />
+        <link rel="alternate" hreflang="x-default" href={en} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TokenDance" />
+    <meta property="og:title" content={title ? `${title} | TokenDance` : c.title} />
+    <meta property="og:description" content={description ?? c.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
+    <meta property="og:image" content="https://tokendance.ai/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TokenDance — Making AI work inside real organizations" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}
+    ></script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      {c.skip}
+    </a>
+    <Header locale={locale} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <script>
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries)
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+              observer.unobserve(entry.target);
+            }
+        },
+        { threshold: 0.08 }
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+    </script>
+  </body>
+</html>

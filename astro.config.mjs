@@ -1,54 +1,26 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
-
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
-// https://astro.build/config
 export default defineConfig({
-  site: 'https://astro-seo-theme.vercel.app',
+  site: 'https://tokendance.ai',
   output: 'static',
-
+  trailingSlash: 'always',
   i18n: {
     defaultLocale: 'en',
-    locales: ['en', 'es'],
-    routing: {
-      prefixDefaultLocale: false,
-    },
+    locales: ['en', { path: 'zh', codes: ['zh-Hans'] }],
+    routing: { prefixDefaultLocale: false },
   },
-
-  vite: {
-    plugins: [tailwindcss()],
-  },
-
+  vite: { plugins: [tailwindcss()] },
   integrations: [
     react(),
     mdx(),
     sitemap({
-      i18n: {
-        defaultLocale: 'en',
-        locales: {
-          en: 'en-US',
-          es: 'es-ES',
-        },
-      },
+      filter: (page) => !page.includes('/404'),
+      i18n: { defaultLocale: 'en', locales: { en: 'en', zh: 'zh-Hans' } },
     }),
   ],
-
-  // Enable View Transitions
-  prefetch: {
-    prefetchAll: true,
-  },
-
-  build: {
-    inlineStylesheets: 'always',
-  },
-
-  markdown: {
-    shikiConfig: {
-      theme: 'dracula',
-    },
-  },
+  build: { inlineStylesheets: 'auto' },
 });

@@ -1,0 +1,39 @@
+---
+import { copy, type Locale } from '../../data/site';
+interface Props {
+  locale: Locale;
+}
+const c = copy[Astro.props.locale];
+---
+
+<figure class="system-figure" aria-label={c.diagramCaption}>
+  <div class="diagram-header">
+    <span>{c.boundary}</span>
+    <span class="boundary-symbol" aria-hidden="true">
+      ⌑
+    </span>
+  </div>
+  <div class="system-stack">
+    {c.layers.map((layer, i) => (
+      <div class:list={['system-layer', { 'core-layer': i === 1 }]}>
+        <span class="layer-name">{layer}</span>
+        <div class="layer-nodes">
+          {c.nodes[i].map((node) => (
+            <span>{node}</span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="system-foundation">
+    {c.foundation.map((word) => (
+      <span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m3 8 3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        {word}
+      </span>
+    ))}
+  </div>
+  <figcaption>{c.diagramCaption}</figcaption>
+</figure>

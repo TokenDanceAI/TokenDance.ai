@@ -21,4 +21,4 @@ jobs:
         run: npm ci
 
       - name: Type check and Build
-        run: npm run build
+        run: npm run check && npm run build && npm run verify

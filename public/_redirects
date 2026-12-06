@@ -1,0 +1,10 @@
+/es / 301
+/es/* / 301
+/login /contact/ 301
+/signup /contact/ 301
+/pricing /contact/ 301
+/docs /#approach 301
+/blog / 301
+/blog/* / 301
+/case-studies /#applications 301
+/case-studies/* /#applications 301
