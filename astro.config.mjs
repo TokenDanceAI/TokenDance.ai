@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
@@ -11,6 +11,24 @@ export default defineConfig({
   site: 'https://tokendance.ai',
   output: 'static',
   trailingSlash: 'always',
+  fonts: [
+    {
+      name: 'Inter Variable',
+      cssVariable: '--font-inter',
+      provider: fontProviders.local(),
+      display: 'swap',
+      fallbacks: ['sans-serif'],
+      options: {
+        variants: [
+          {
+            src: ['./node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'],
+            weight: '100 900',
+            style: 'normal',
+          },
+        ],
+      },
+    },
+  ],
   i18n: {
     defaultLocale: 'en',
     locales: ['en', { path: 'zh', codes: ['zh-Hans'] }],
