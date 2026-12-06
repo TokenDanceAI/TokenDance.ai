@@ -17,6 +17,6 @@ TokenDance focuses on the private deployment and optimization of large language 
 - [Privacy](https://tokendance.ai/privacy/)
 
 ## Contact
-agioracle@gmail.com
+hi@tokendance.ai
 
 Application examples on the website are illustrative and are not customer case studies or performance claims.

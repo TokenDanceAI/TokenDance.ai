@@ -207,6 +207,29 @@ for (const rule of redirects.split('\n').filter((line) => line.trim() && !line.s
     report('_redirects', `content routes must not be intercepted: ${source}`);
 }
 const robots = await readFile(new URL('robots.txt', dist), 'utf8');
+for (const path of ['/contact/', '/zh/contact/']) {
+  const html = pages.get(path)?.html ?? '';
+  const form = tags(html, 'form').find((form) => form.class === 'contact-box');
+  if (form?.action !== 'https://api.web3forms.com/submit' || form.method !== 'POST')
+    report(path, 'contact form must post to Web3Forms');
+  const inputs = tags(html, 'input');
+  if (
+    !inputs.some((input) => input.name === 'access_key' && /^[\da-f-]{36}$/.test(input.value ?? ''))
+  )
+    report(path, 'missing public form access key');
+  if (!inputs.some((input) => input.name === 'email' && input.type === 'email'))
+    report(path, 'missing visitor email field');
+  if (!html.includes('id="contact-status"') || !html.includes('mailto:hi@tokendance.ai'))
+    report(path, 'missing submission feedback or direct email fallback');
+  if (/Open draft in email app|生成邮件草稿|agioracle@gmail.com/.test(html))
+    report(path, 'retired contact behavior or private delivery address is published');
+}
+const headers = await readFile(new URL('_headers', dist), 'utf8');
+if (
+  !headers.includes("connect-src 'self' https://api.web3forms.com;") ||
+  !headers.includes('form-action https://api.web3forms.com;')
+)
+  report('_headers', 'CSP must allow the Web3Forms submission endpoint');
 if (!robots.includes(`Sitemap: ${origin}/sitemap-index.xml`))
   report('robots.txt', 'missing canonical sitemap');
 await access(new URL('social-preview.png', dist));

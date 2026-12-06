@@ -1,7 +1,7 @@
 ---
 import '@fontsource-variable/inter';
 import '../styles/site.css';
-import { copy, type Locale } from '../data/site';
+import { copy, contactEmail, type Locale } from '../data/site';
 import Header from '../components/site/Header.astro';
 import Footer from '../components/site/Footer.astro';
 interface Props {
@@ -54,6 +54,13 @@ const schema = {
       url: 'https://tokendance.ai/',
       logo: 'https://tokendance.ai/favicon.svg',
       description: copy.en.description,
+      email: contactEmail,
+      contactPoint: {
+        '@type': 'ContactPoint',
+        email: contactEmail,
+        contactType: 'business inquiries',
+        availableLanguage: ['English', 'Chinese'],
+      },
     },
     {
       '@type': 'WebSite',

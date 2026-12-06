@@ -32,7 +32,7 @@ Use `npx astro dev status`, `npx astro dev logs`, and `npx astro dev stop` to ma
 - `docs/content.md`: publishing blog posts, case studies, and translations.
 - `docs/acceptance.md`: acceptance scope and verified fixes.
 
-English uses `/`; Simplified Chinese uses `/zh/`. Each language has Home, About, Contact, Website privacy, Blog, and Case studies. Blog and case-study articles use Markdown/MDX content collections, with author profiles, tags, optional cover images, related articles, a table of contents, and translated counterparts. Each blog has its own RSS feed. The contact form opens a local email draft; it does not submit or retain data on a website backend. No analytics is configured.
+English uses `/`; Simplified Chinese uses `/zh/`. Each language has Home, About, Contact, Website privacy, Blog, and Case studies. Blog and case-study articles use Markdown/MDX content collections, with author profiles, tags, optional cover images, related articles, a table of contents, and translated counterparts. Each blog has its own RSS feed. The contact form submits in place through Web3Forms. Public email is `hi@tokendance.ai`, forwarded to the receiving mailbox by Cloudflare Email Routing. See `docs/contact.md` for configuration and verification. No analytics is configured.
 
 `public/social-preview.png` is committed. Regenerate with `node scripts/social-preview.mjs` using the installed Sharp dependency after changing its source.
 

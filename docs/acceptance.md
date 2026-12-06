@@ -2,6 +2,8 @@
 
 Date: 2026-12-06 (Asia/Shanghai).
 
+This records the blog/case-study release. The contact form was subsequently upgraded to Web3Forms; see [the contact configuration](./contact.md) for its current behavior and delivery verification.
+
 ## English and Chinese pages
 
 Scope: both homepages, About, Contact, Privacy, Blog lists, two blog articles, Case studies lists, and the knowledge assistant reference design: 18 public HTML pages, plus the noindex 404 page.

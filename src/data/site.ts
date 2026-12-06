@@ -1,5 +1,5 @@
 export type Locale = 'en' | 'zh';
-export const contactEmail = 'agioracle@gmail.com';
+export const contactEmail = 'hi@tokendance.ai';
 export const copy = {
   en: {
     lang: 'en',

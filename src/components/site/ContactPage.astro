@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { contactEmail, type Locale } from '../../data/site';
+import { contactEndpoint, contactAccessKey } from '../../lib/contact';
 interface Props {
   locale: Locale;
 }
@@ -31,8 +32,8 @@ const zh = locale === 'zh';
         <h2>{zh ? '一起厘清值得做的事。' : 'Let’s find a useful starting point.'}</h2>
         <p>
           {zh
-            ? '直接发邮件，或填写表单生成邮件草稿。以下信息有助于我们更快理解你的需求：'
-            : 'Email us directly, or use the form to prepare an email draft. A little context helps us understand the work:'}
+            ? '直接发邮件，或填写表单把需求发给我们。以下信息有助于我们更快理解你的场景：'
+            : 'Email us directly, or send a message using the form. A little context helps us understand the work:'}
         </p>
         <ul>
           {(zh
@@ -56,56 +57,134 @@ const zh = locale === 'zh';
         <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
         <!--/email_off-->
       </div>
-      <form class="contact-box" data-email={contactEmail} data-locale={locale}>
+      <form
+        class="contact-box"
+        action={contactEndpoint}
+        method="POST"
+        data-contact-form
+        data-locale={locale}
+        data-sending={zh ? '正在发送…' : 'Sending…'}
+        data-success={
+          zh
+            ? '消息已成功发送。感谢你的联系，我们会通过你填写的邮箱回复。'
+            : 'Your message has been sent. Thank you for getting in touch — we’ll reply to the email address you provided.'
+        }
+        data-failure={
+          zh
+            ? '暂时无法确认消息已送达。你填写的内容已保留，请稍后重试，或直接发邮件给我们。'
+            : 'We couldn’t confirm delivery. Your message is still here. Please try again later or email us directly.'
+        }
+        data-invalid={
+          zh
+            ? '请检查称呼、邮箱和需求内容，必填项不能只包含空格。'
+            : 'Please check your name, email, and message. Required fields cannot contain only spaces.'
+        }
+      >
         <h3>{zh ? '介绍一下你的场景' : 'Tell us about the work'}</h3>
-        <label for="name">{zh ? '你的称呼' : 'Your name'}</label>
-        <input id="name" name="name" autocomplete="name" maxlength="120" required />
-        <label for="organization">
-          {zh ? '组织或团队（选填）' : 'Organization or team (optional)'}
-        </label>
-        <input id="organization" name="organization" autocomplete="organization" maxlength="200" />
-        <label for="message">{zh ? '你想解决什么问题？' : 'What would you like to solve?'}</label>
-        <textarea id="message" name="message" required maxlength="5000" rows="5"></textarea>
-        <button class="button" type="submit">
-          {zh ? '在邮件应用中打开草稿' : 'Open draft in email app'}
-        </button>
+        <input type="hidden" name="access_key" value={contactAccessKey} />
+        <fieldset disabled class="contact-fields">
+          <input
+            type="checkbox"
+            name="botcheck"
+            class="contact-honeypot"
+            tabindex="-1"
+            aria-hidden="true"
+          />
+          <label for="name">{zh ? '你的称呼' : 'Your name'}</label>
+          <input id="name" name="name" autocomplete="name" maxlength="120" required />
+          <label for="email">{zh ? '你的邮箱' : 'Your email'}</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            autocomplete="email"
+            maxlength="254"
+            required
+          />
+          <label for="organization">
+            {zh ? '组织或团队（选填）' : 'Organization or team (optional)'}
+          </label>
+          <input
+            id="organization"
+            name="organization"
+            autocomplete="organization"
+            maxlength="200"
+          />
+          <label for="message">{zh ? '你想解决什么问题？' : 'What would you like to solve?'}</label>
+          <textarea id="message" name="message" required maxlength="5000" rows="5"></textarea>
+          <button class="button" type="submit">
+            {zh ? '发送消息' : 'Send message'}
+          </button>
+        </fieldset>
         <p class="form-note">
           {zh
-            ? '这会打开你的邮件应用。网站不会提交或保存表单内容；请在邮件应用中确认并发送。'
-            : 'This opens your email app. The website does not submit or store this form; review and send the draft in your email app.'}
+            ? '提交的信息将通过 Web3Forms 发送给 TokenDance，用于回复本次咨询。请勿填写密码、密钥或敏感信息。'
+            : 'Your details are sent to TokenDance through Web3Forms so we can respond to your inquiry. Please leave out passwords, API keys, and sensitive information.'}{' '}
+          <a href={zh ? '/zh/privacy/' : '/privacy/'}>{zh ? '隐私说明' : 'Privacy notice'}</a>
         </p>
-        <p class="form-note" role="status" id="draft-status"></p>
+        <p
+          class="form-feedback"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          id="contact-status"
+          data-contact-feedback
+        ></p>
         <noscript>
           <p class="form-note">
             {zh
-              ? '请使用页面上的邮箱直接联系我们。'
-              : 'Please contact us using the email address on this page.'}
+              ? '表单需要启用 JavaScript。你也可以通过页面上的邮箱直接联系我们。'
+              : 'Enable JavaScript to use this form, or contact us using the email address on this page.'}
           </p>
         </noscript>
       </form>
     </section>
   </div>
   <script>
-    document.querySelector<HTMLFormElement>('.contact-box')?.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const form = event.currentTarget as HTMLFormElement;
-      const data = new FormData(form);
-      const zh = form.dataset.locale === 'zh';
-      const name = String(data.get('name') ?? '').trim();
-      const org = String(data.get('organization') ?? '').trim();
-      const message = String(data.get('message') ?? '').trim();
-      if (!name || !message) {
-        document.getElementById('draft-status')!.textContent = zh
-          ? '请填写称呼和需求。'
-          : 'Please enter your name and the problem to solve.';
-        return;
-      }
-      const subject = zh ? 'TokenDance 业务场景交流' : 'A workflow to explore with TokenDance';
-      const body = `${zh ? '称呼' : 'Name'}: ${name}\n${zh ? '组织' : 'Organization'}: ${org}\n\n${message}`;
-      window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      document.getElementById('draft-status')!.textContent = zh
-        ? '已请求打开邮件草稿。如果邮件应用未启动，请使用页面上的邮箱。'
-        : 'Email draft requested. If your email app did not open, use the email address on this page.';
+    import { validateContact, contactPayload, submitContact } from '../../lib/contact';
+    document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+      const fields = form.querySelector<HTMLFieldSetElement>('fieldset')!;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const feedback = form.querySelector<HTMLElement>('[data-contact-feedback]')!;
+      const buttonLabel = button.textContent;
+      const status = (state: 'sending' | 'success' | 'failure' | 'invalid') => {
+        feedback.dataset.state = state;
+        feedback.textContent = form.dataset[state] ?? '';
+      };
+      form.addEventListener('input', (event) => {
+        (event.target as HTMLElement).removeAttribute('aria-invalid');
+      });
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (fields.disabled) return;
+        const data = new FormData(form);
+        const result = validateContact(data);
+        if (!result.valid) {
+          status('invalid');
+          const invalid = form.elements.namedItem(result.field) as
+            HTMLInputElement | HTMLTextAreaElement;
+          invalid.setAttribute('aria-invalid', 'true');
+          invalid.setAttribute('aria-describedby', feedback.id);
+          invalid.focus();
+          return;
+        }
+        const payload = contactPayload(result.values, form.dataset.locale === 'zh' ? 'zh' : 'en');
+        if (data.get('botcheck')) payload.set('botcheck', 'true');
+        fields.disabled = true;
+        form.setAttribute('aria-busy', 'true');
+        button.textContent = form.dataset.sending ?? '';
+        status('sending');
+        try {
+          const success = await submitContact(payload);
+          if (success) form.reset();
+          status(success ? 'success' : 'failure');
+        } finally {
+          fields.disabled = false;
+          form.removeAttribute('aria-busy');
+          button.textContent = buttonLabel;
+        }
+      });
+      fields.disabled = false;
     });
   </script>
 </SiteLayout>

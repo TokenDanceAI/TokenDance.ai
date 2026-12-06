@@ -875,6 +875,47 @@ main:focus {
   background: var(--surface);
   padding: 38px;
 }
+.contact-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.contact-box .contact-honeypot {
+  display: none;
+}
+.contact-fields:disabled {
+  opacity: 0.65;
+}
+.contact-fields:disabled button {
+  cursor: wait;
+}
+.contact-box .form-feedback {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 18px 0 0;
+}
+.contact-box .form-feedback:empty {
+  display: none;
+}
+.form-feedback[data-state='success'] {
+  color: #355d24;
+}
+.form-feedback[data-state='failure'],
+.form-feedback[data-state='invalid'] {
+  color: #9d2929;
+}
+.contact-box [aria-invalid='true'] {
+  border-color: #9d2929;
+}
+.contact-box .form-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact-box input,
+.contact-box textarea {
+  font-size: 16px;
+}
 .contact-box label {
   display: block;
   font-size: 14px;
