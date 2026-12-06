@@ -20,34 +20,35 @@ Updated 2026-12-06 (Asia/Shanghai).
 
 The initial Cloudflare build completed successfully and the hosted homepage was visually verified. Type checking reported zero errors, warnings, and hints. Site verification checks nine HTML files, internal links/assets, anchors, metadata, structured data, and the eight-page sitemap.
 
-## Custom domain migration — awaiting registrar sign-in
+## Custom domains and authoritative DNS
 
-The user explicitly approved moving authoritative DNS for `tokendance.ai` from GoDaddy to Cloudflare Free DNS. Domain registration stays at GoDaddy.
+The user approved moving authoritative DNS from GoDaddy to Cloudflare Free DNS. Registration remains at GoDaddy. The full GoDaddy zone was inspected: seven application records plus the provider's two NS records and SOA. It matched Cloudflare's import; no MX or additional custom subdomain records were present. DNSSEC was not enabled at GoDaddy.
 
-Cloudflare imported these existing records:
-
-| Type  | Name           | Content                                                                       |
-| ----- | -------------- | ----------------------------------------------------------------------------- |
-| A     | @              | 185.199.108.153                                                               |
-| A     | @              | 185.199.109.153                                                               |
-| A     | @              | 185.199.110.153                                                               |
-| A     | @              | 185.199.111.153                                                               |
-| CNAME | www            | tokendance.ai                                                                 |
-| CNAME | _domainconnect | _domainconnect.gd.domaincontrol.com                                           |
-| TXT   | _dmarc         | v=DMARC1; p=reject; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net; |
-
-Compare this scan with the complete registrar zone before replacing nameservers; scans can miss custom records. No MX record was found by Cloudflare. Do not infer that the registrar zone has no other records until inspected.
-
-Assigned Cloudflare nameservers:
+GoDaddy now shows these custom nameservers, and a direct query to the `.ai` registry confirms the same delegation:
 
 - `julissa.ns.cloudflare.com`
 - `noel.ns.cloudflare.com`
 
-Current GoDaddy nameservers:
+Cloudflare confirms that the zone is active. The four former GitHub Pages apex A records were replaced through the Pages custom-domain workflow. Current application records:
 
-- `ns25.domaincontrol.com`
-- `ns26.domaincontrol.com`
+| Type  | Name           | Content                                                                       | Proxy    |
+| ----- | -------------- | ----------------------------------------------------------------------------- | -------- |
+| CNAME | @              | tokendance-ajo.pages.dev                                                      | Proxied  |
+| CNAME | www            | tokendance-ajo.pages.dev                                                      | Proxied  |
+| CNAME | _domainconnect | _domainconnect.gd.domaincontrol.com                                           | DNS only |
+| TXT   | _dmarc         | v=DMARC1; p=reject; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net; | DNS only |
 
-At the time of this note, GoDaddy requires user sign-in. Nameservers have not been changed. Cloudflare Pages requires the zone transfer to complete before accepting the apex custom domain. The production domain is therefore **not yet bound**.
+The auxiliary Domain Connect and DMARC values are preserved. The apex is the canonical hostname; the existing `www` entry remains a working access path.
 
-Remaining work: inspect the registrar zone; preserve additional DNS records; update nameservers; confirm Cloudflare zone activation; associate `tokendance.ai` (and the existing `www` entry as appropriate) with Pages; verify DNS, HTTPS, English/Chinese pages, and redirects. Record the final state here after verification.
+## Production verification
+
+Verified on 2026-12-06:
+
+- Root `https://tokendance.ai/` serves the new TokenDance AI FDE homepage, HTTP 200, with successful TLS certificate validation (`ssl_verify_result=0`).
+- `https://www.tokendance.ai/` returns HTTP 200 with successful TLS validation.
+- `http://tokendance.ai/` returns HTTP 301 to `https://tokendance.ai/`.
+- Browser checks on the formal domain confirmed English-to-Chinese navigation, `zh-Hans`, no horizontal overflow at the checked desktop viewport, working application selection, and no console errors.
+- The production canonical points to `https://tokendance.ai/`. CSP, frame denial, and MIME-sniffing protection are present.
+- GitHub push `2101622dffad0e93341d3f2170dfaea53d025090` automatically produced Cloudflare deployment `18ea3e3d-879e-432f-9ae7-e091a5274b39`, verifying the ongoing push-to-deploy path after initial setup.
+
+Final Cloudflare Pages verification: both `tokendance.ai` and `www.tokendance.ai` show **Active** and **SSL enabled**. All eight public localized HTML pages, robots.txt, both sitemap files, the sharing image, and llms.txt returned HTTP 200 with successful TLS verification; an unknown route returned HTTP 404 with successful TLS verification.
