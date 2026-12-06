@@ -37,6 +37,6 @@ English uses `/`; Simplified Chinese uses `/zh/`. Each language has Home, About,
 
 Production domain: `https://tokendance.ai`.
 
-Use Git integration for `TokenDanceAI/TokenDance.ai`, branch `main`, root `/`, build command `npm run build`, output directory `dist`, Node `22.16.0` or newer. Domain binding and DNS state are recorded in `docs/deployment.md` after verification.
+Cloudflare Pages project `tokendance` uses Git integration for `TokenDanceAI/TokenDance.ai`, branch `main`, root `/`, build command `npm run check && npm run build && npm run verify`, output directory `dist`, and `NODE_VERSION=22.16.0`. The live Pages hostname is https://tokendance-ajo.pages.dev/. Current domain binding and DNS migration status are recorded in `docs/deployment.md`.
 
 For subsequent changes, run `npm run check && npm run build && npm run verify`, then push to `main`. Cloudflare builds and publishes the same repository commit.
