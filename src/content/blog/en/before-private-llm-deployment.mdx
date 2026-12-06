@@ -1,0 +1,43 @@
+---
+title: Before you deploy a private language model
+description: Define the data boundary, workload, evaluation, and operating responsibilities before choosing a private LLM deployment.
+pubDate: 2026-12-06
+translationKey: private-llm-checklist
+tags: [Private LLMs, Evaluation]
+---
+
+Private deployment is an architectural decision. Begin with the organization's constraints and the tasks the model must support. A model choice becomes easier to assess when those requirements are explicit.
+
+## Define the data boundary
+
+Identify which data can enter inference, where prompts and outputs may be stored, and who can inspect logs. Include retrieval indexes, backups, monitoring, and any external tools in this review.
+
+Decide which requests must stay in the private environment. If an external fallback is allowed, document the conditions and how users are informed. A fallback should never silently change an agreed data boundary.
+
+## Describe the workload
+
+Collect representative tasks before sizing infrastructure. Record input length, expected output length, concurrency, and acceptable response time. Distinguish interactive tasks from work that can run in a queue.
+
+The largest available model is not automatically the best fit. Compare candidates against the actual task, available compute, operating cost, and the team's ability to maintain the deployment. Optimization choices such as quantization need evaluation on the same workload.
+
+## Agree on acceptance checks
+
+Use a written checklist that includes failure cases. The following is a planning aid, not a performance claim:
+
+| Area     | Example acceptance question                                           |
+| -------- | --------------------------------------------------------------------- |
+| Quality  | Does the result complete the intended task with appropriate evidence? |
+| Access   | Can the system prevent retrieval of documents the user cannot access? |
+| Latency  | Does the full workflow meet the response time agreed with its users?  |
+| Recovery | Does a model or tool failure leave the workflow in a known state?     |
+| Change   | Can the team compare a new model against the current version?         |
+
+Track model behavior separately from integration failures. A slow database lookup and a slow generation call require different changes.
+
+## Assign operating responsibility
+
+Before launch, name the owner of model updates, infrastructure capacity, access reviews, and incidents. Preserve the evaluation set and deployment configuration so that a later change can be compared and rolled back.
+
+Document what the system can do, what it should not do, and how people can report an incorrect result. These are part of deployment, alongside the inference service itself.
+
+For the broader delivery approach, read [what AI FDE means in practice](/blog/what-ai-fde-means/). If you are defining a private deployment, [bring us your workload and constraints](/contact/).

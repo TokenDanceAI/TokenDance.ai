@@ -8,7 +8,12 @@ TokenDance focuses on the private deployment and optimization of large language 
 - [Home](https://tokendance.ai/)
 - [About](https://tokendance.ai/about/)
 - [Contact](https://tokendance.ai/contact/)
+- [Blog](https://tokendance.ai/blog/)
+- [Case studies](https://tokendance.ai/case-studies/)
+- [Blog RSS](https://tokendance.ai/rss.xml)
 - [中文官网](https://tokendance.ai/zh/)
+- [中文博客](https://tokendance.ai/zh/blog/)
+- [中文案例研究](https://tokendance.ai/zh/case-studies/)
 - [Privacy](https://tokendance.ai/privacy/)
 
 ## Contact

@@ -1,73 +1,233 @@
 import { readFile, readdir, access } from 'node:fs/promises';
 const dist = new URL('../dist/', import.meta.url);
-const fail = [];
+const origin = 'https://tokendance.ai';
+const failures = [];
+const report = (path, message) => failures.push(`${path}: ${message}`);
+const decode = (text) =>
+  text.replace(/&(?:amp|quot|apos|lt|gt|#(\d+)|#x([\da-f]+));/gi, (entity, decimal, hex) =>
+    decimal || hex
+      ? String.fromCodePoint(parseInt(decimal ?? hex, decimal ? 10 : 16))
+      : ({ '&amp;': '&', '&quot;': '"', '&apos;': "'", '&lt;': '<', '&gt;': '>' }[entity] ?? entity)
+  );
+// Astro emits quoted attributes. Parse each generated start tag independently,
+// so attribute order, single quotes, and encoded query parameters all work.
+const tags = (html, name) =>
+  [...html.matchAll(new RegExp(`<${name}\\b([^>]*?)/?>`, 'gi'))].map((match) =>
+    Object.fromEntries(
+      [...match[1].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((attr) => [
+        attr[1],
+        decode(attr[2] ?? attr[3]),
+      ])
+    )
+  );
 async function walk(dir) {
-  const entries = await readdir(dir, { withFileTypes: true });
   return (
     await Promise.all(
-      entries.map((e) =>
-        e.isDirectory() ? walk(new URL(`${e.name}/`, dir)) : [new URL(e.name, dir)]
+      (await readdir(dir, { withFileTypes: true })).map((entry) =>
+        entry.isDirectory() ? walk(new URL(`${entry.name}/`, dir)) : [new URL(entry.name, dir)]
       )
     )
   ).flat();
 }
 const files = await walk(dist);
-const htmlFiles = files.filter((f) => f.pathname.endsWith('.html'));
-for (const file of htmlFiles) {
+const pages = new Map();
+const external = new Set();
+let linkCount = 0;
+for (const file of files.filter((file) => file.pathname.endsWith('.html'))) {
   const html = await readFile(file, 'utf8');
   const relative = file.pathname.slice(dist.pathname.length);
-  const is404 = relative === '404.html';
-  const path = relative.replace(/index\.html$/, '');
-  const page = new URL(path, 'https://tokendance.ai/');
-  if ((html.match(/<h1[ >]/g) ?? []).length !== 1) fail.push(`${path}: must have one h1`);
-  if (!html.includes('<meta name="description"')) fail.push(`${path}: missing description`);
-  if (!is404 && !html.includes(`rel="canonical" href="${page.href}"`))
-    fail.push(`${path}: incorrect canonical`);
-  if (!is404 && (!html.includes('hreflang="en"') || !html.includes('hreflang="zh-Hans"')))
-    fail.push(`${path}: missing language alternate`);
+  const path = `/${relative.replace(/index\.html$/, '')}`;
+  const head = html.split('</head>')[0];
+  const meta = tags(head, 'meta');
+  const links = tags(head, 'link');
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => decode(match[1]));
+  const noindex = meta.some((tag) => tag.name === 'robots' && /noindex/.test(tag.content));
+  pages.set(path, { html, head, meta, links, ids, noindex });
+  if ((html.match(/<h1\b/g) ?? []).length !== 1) report(path, 'must have exactly one h1');
+  if (new Set(ids).size !== ids.length) report(path, 'duplicate element IDs');
+  if (!/<html\b[^>]*lang="(?:en|zh-Hans)"/.test(html))
+    report(path, 'missing supported document language');
+  if (!/<title>[^<]+<\/title>/.test(head)) report(path, 'missing title');
+  const description = meta.find((tag) => tag.name === 'description')?.content;
+  if (!description || description.length > 160) report(path, 'missing or overlong description');
+  if (!noindex && links.find((tag) => tag.rel === 'canonical')?.href !== origin + path)
+    report(path, 'incorrect canonical');
+  if (path === '/404.html' && !noindex) report(path, '404 must not be indexed');
   if (/Astro SEO Theme|TechCorp|david-rueda|astro-seo-theme\.vercel/.test(html))
-    fail.push(`${path}: template content`);
-  for (const script of html.matchAll(
-    /<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs
-  )) {
+    report(path, 'starter placeholder content');
+  for (const property of ['og:title', 'og:description', 'og:url', 'og:image', 'og:image:alt']) {
+    if (!meta.some((tag) => tag.property === property && tag.content))
+      report(path, `missing ${property}`);
+  }
+  if (!meta.some((tag) => tag.name === 'twitter:card' && tag.content === 'summary_large_image'))
+    report(path, 'missing Twitter card');
+  const scripts = [
+    ...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs),
+  ];
+  if (!scripts.length) report(path, 'missing structured data');
+  const schemas = [];
+  for (const script of scripts) {
     try {
-      JSON.parse(script[1]);
+      const schema = JSON.parse(script[1]);
+      schemas.push(...(schema['@graph'] ?? [schema]));
     } catch {
-      fail.push(`${path}: invalid structured data`);
+      report(path, 'invalid JSON-LD');
     }
   }
-  for (const attr of html.matchAll(/(?:href|src)="([^"\s]+)"/g)) {
-    const link = attr[1].replaceAll('&amp;', '&');
-    if (/^(mailto:|https?:\/\/|data:)/.test(link)) continue;
-    const url = new URL(link, page);
-    if (url.origin !== page.origin) continue;
-    const target = new URL(`.${url.pathname}`, dist);
-    let targetHtml;
-    try {
-      if (url.pathname.endsWith('/')) {
-        targetHtml = await readFile(new URL('index.html', target), 'utf8');
-      } else {
-        await access(target);
-      }
-      if (
-        url.hash &&
-        targetHtml &&
-        !targetHtml.includes(`id="${decodeURIComponent(url.hash.slice(1))}"`)
+  if (meta.some((tag) => tag.property === 'og:type' && tag.content === 'article')) {
+    const article = schemas.find((schema) => ['Article', 'BlogPosting'].includes(schema['@type']));
+    if (
+      !article?.author?.name ||
+      !article.datePublished ||
+      !article.dateModified ||
+      article.url !== origin + path ||
+      !article.image
+    )
+      report(path, 'incomplete article schema');
+    if (
+      !schemas.some(
+        (schema) => schema['@type'] === 'BreadcrumbList' && schema.itemListElement.length === 3
       )
-        fail.push(`${path}: missing anchor ${link}`);
-    } catch {
-      fail.push(`${path}: broken local link ${link}`);
+    )
+      report(path, 'missing article breadcrumb schema');
+  }
+}
+async function checkLink(path, href) {
+  if (!href || /^(mailto:|tel:|data:)/.test(href)) return;
+  let target;
+  try {
+    target = new URL(href, origin + path);
+  } catch {
+    report(path, `malformed URL ${href}`);
+    return;
+  }
+  if (target.origin !== origin) {
+    if (target.protocol === 'https:') external.add(target.href);
+    else if (!['http:'].includes(target.protocol)) report(path, `unexpected URL protocol ${href}`);
+    return;
+  }
+  linkCount++;
+  const pathname = target.pathname;
+  const page = pages.get(pathname);
+  try {
+    if (!page) await access(new URL(`.${target.pathname}`, dist));
+    if (target.hash && page && !page.ids.includes(decodeURIComponent(target.hash.slice(1))))
+      report(path, `missing anchor ${href}`);
+  } catch {
+    report(path, `broken internal link or asset ${href}`);
+  }
+}
+for (const [path, page] of pages) {
+  for (const tag of [
+    ...tags(page.html, 'a'),
+    ...tags(page.html, 'link'),
+    ...tags(page.html, 'script'),
+    ...tags(page.html, 'img'),
+  ]) {
+    if (tag.href || tag.src) await checkLink(path, tag.href ?? tag.src);
+    if (tag.srcset)
+      for (const item of tag.srcset.split(',')) await checkLink(path, item.trim().split(/\s+/)[0]);
+    if (
+      tag.alt === undefined &&
+      tag.src &&
+      /\.(png|jpe?g|webp|avif|svg)(?:\?|$)/.test(tag.src) &&
+      !tag.type
+    )
+      report(path, `image requires alt: ${tag.src}`);
+  }
+  for (const tag of page.meta.filter((tag) =>
+    ['og:image', 'twitter:image'].includes(tag.property ?? tag.name)
+  ))
+    await checkLink(path, tag.content);
+  if (!page.noindex) {
+    const alternates = page.links.filter((tag) => tag.hreflang && tag.hreflang !== 'x-default');
+    if (!alternates.some((tag) => tag.href === origin + path))
+      report(path, 'missing self language alternate');
+    for (const alternate of alternates) {
+      const targetPath = new URL(alternate.href).pathname;
+      const target = pages.get(targetPath);
+      if (!target || target.noindex) {
+        report(path, `invalid language alternate ${alternate.href}`);
+        continue;
+      }
+      if (!target.links.some((tag) => tag.hreflang && tag.href === origin + path))
+        report(path, `non-reciprocal alternate ${alternate.href}`);
+      if (!target.html.includes(`<html lang="${alternate.hreflang}"`))
+        report(path, `alternate has wrong language ${alternate.href}`);
     }
   }
 }
+const xmlLocations = (xml) =>
+  [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => decode(match[1]));
+const sitemapIndex = await readFile(new URL('sitemap-index.xml', dist), 'utf8');
+const sitemapUrls = [];
+for (const sitemapUrl of xmlLocations(sitemapIndex)) {
+  await checkLink('/sitemap-index.xml', sitemapUrl);
+  sitemapUrls.push(
+    ...xmlLocations(await readFile(new URL(`.${new URL(sitemapUrl).pathname}`, dist), 'utf8'))
+  );
+}
+const expected = [...pages].filter(([, page]) => !page.noindex).map(([path]) => origin + path);
+if (new Set(sitemapUrls).size !== sitemapUrls.length) report('sitemap', 'duplicate URLs');
+for (const url of expected) if (!sitemapUrls.includes(url)) report('sitemap', `missing ${url}`);
+for (const url of sitemapUrls)
+  if (!expected.includes(url)) report('sitemap', `non-indexable or missing page ${url}`);
+for (const prefix of ['', '/zh']) {
+  const path = `${prefix}/rss.xml`;
+  const feed = await readFile(new URL(`.${path}`, dist), 'utf8');
+  const language = prefix ? 'zh-Hans' : 'en';
+  if (!feed.includes(`<language>${language}</language>`)) report(path, 'incorrect feed language');
+  const feedLinks = [...feed.matchAll(/<item>(.*?)<\/item>/gs)].map((match) =>
+    decode(match[1].match(/<link>([^<]+)<\/link>/)?.[1] ?? '')
+  );
+  const articles = expected.filter(
+    (url) =>
+      new URL(url).pathname.startsWith(`${prefix}/blog/`) &&
+      new URL(url).pathname !== `${prefix}/blog/`
+  );
+  if (
+    new Set(feedLinks).size !== feedLinks.length ||
+    articles.some((url) => !feedLinks.includes(url)) ||
+    feedLinks.some((url) => !articles.includes(url))
+  )
+    report(path, 'feed must include exactly the published, indexable blog articles');
+  for (const href of feedLinks) await checkLink(path, href);
+}
+const redirects = await readFile(new URL('_redirects', dist), 'utf8');
+for (const rule of redirects.split('\n').filter((line) => line.trim() && !line.startsWith('#'))) {
+  const source = rule.trim().split(/\s+/)[0];
+  if (
+    source.startsWith('/blog') ||
+    source.startsWith('/case-studies') ||
+    source.startsWith('/zh/blog') ||
+    source.startsWith('/zh/case-studies')
+  )
+    report('_redirects', `content routes must not be intercepted: ${source}`);
+}
+const robots = await readFile(new URL('robots.txt', dist), 'utf8');
+if (!robots.includes(`Sitemap: ${origin}/sitemap-index.xml`))
+  report('robots.txt', 'missing canonical sitemap');
 await access(new URL('social-preview.png', dist));
-const sitemap = await readFile(new URL('sitemap-0.xml', dist), 'utf8');
-if ((sitemap.match(/<loc>/g) ?? []).length !== 8 || /\/es\/|\/404/.test(sitemap))
-  fail.push('Sitemap must contain the eight public localized pages');
-if (fail.length) {
-  console.error(fail.join('\n'));
+await readFile(new URL('llms.txt', dist), 'utf8');
+const summary = {
+  pages: pages.size,
+  indexablePages: expected.length,
+  checkedInternalReferences: linkCount,
+  externalLinks: [...external],
+  paths: [...pages.keys()],
+  errors: failures,
+};
+await (
+  await import('node:fs/promises')
+).writeFile(
+  new URL('../.astro/site-audit.json', import.meta.url),
+  JSON.stringify(summary, null, 2) + '\n'
+);
+if (failures.length) {
+  console.error(failures.join('\n'));
   process.exit(1);
 }
 console.log(
-  `Verified ${htmlFiles.length} HTML pages: internal links/assets, anchors, metadata, structured data, and sitemap.`
+  `Verified ${pages.size} HTML pages, ${expected.length} sitemap URLs, ${linkCount} internal references, reciprocal language links, article metadata, JSON-LD, and both RSS feeds.`
 );
+console.log(`External links to check on production: ${[...external].join(', ')}`);

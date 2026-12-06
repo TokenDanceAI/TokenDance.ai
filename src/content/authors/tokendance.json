@@ -1,0 +1,10 @@
+{
+  "name": "TokenDance",
+  "type": "Organization",
+  "role": "An AI FDE company",
+  "bio": {
+    "en": "We connect private language models and AI agents to the data, tools, permissions, and workflows of real organizations.",
+    "zh": "我们将私有化大模型和 AI Agent 连接到组织的数据、工具、权限与工作流。"
+  },
+  "social": { "website": "https://tokendance.ai/", "github": "https://github.com/TokenDanceAI" }
+}

@@ -2,7 +2,7 @@
   "name": "tokendance-ai",
   "type": "module",
   "version": "0.1.0",
-  "description": "TokenDance \u2014 an AI FDE company. Private LLM deployment, optimization, and business AI agents.",
+  "description": "TokenDance — an AI FDE company. Private LLM deployment, optimization, and business AI agents.",
   "author": "TokenDance",
   "license": "MIT",
   "keywords": [
@@ -26,7 +26,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "astro check",
-    "verify": "node scripts/verify-site.mjs"
+    "verify": "npm test && node scripts/verify-site.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test:content": "node scripts/test-content-build.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",

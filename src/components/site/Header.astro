@@ -3,6 +3,7 @@ import Mark from './Mark.astro';
 import { copy, type Locale } from '../../data/site';
 interface Props {
   locale: Locale;
+  languageHref?: string;
 }
 const { locale } = Astro.props;
 const c = copy[locale];
@@ -10,18 +11,26 @@ const root = locale === 'zh' ? '/zh/' : '/';
 const clean = Astro.url.pathname.includes('404')
   ? '/'
   : Astro.url.pathname.replace(/^\/zh\/?/, '/');
-const alternate = locale === 'zh' ? clean : `/zh${clean}`;
+const alternate = Astro.props.languageHref ?? (locale === 'zh' ? clean : `/zh${clean}`);
+const links = [
+  { href: `${root}#capabilities`, label: c.nav[0] },
+  { href: `${root}case-studies/`, label: locale === 'zh' ? '案例研究' : 'Case studies' },
+  { href: `${root}blog/`, label: locale === 'zh' ? '博客' : 'Blog' },
+  { href: `${root}about/`, label: c.nav[2] },
+];
 ---
 
 <header class="site-header shell">
-  <a class="brand" href={root} aria-label="TokenDance home">
+  <a class="brand" href={root} aria-label={locale === 'zh' ? 'TokenDance 首页' : 'TokenDance home'}>
     <Mark />
     <span>TokenDance</span>
   </a>
   <nav class="desktop-nav" aria-label={locale === 'zh' ? '主导航' : 'Main navigation'}>
-    <a href={`${root}#capabilities`}>{c.nav[0]}</a>
-    <a href={`${root}#approach`}>{c.nav[1]}</a>
-    <a href={`${root}about/`}>{c.nav[2]}</a>
+    {links.map((link) => (
+      <a href={link.href} aria-current={Astro.url.pathname === link.href ? 'page' : undefined}>
+        {link.label}
+      </a>
+    ))}
   </nav>
   <div class="header-actions">
     <a
@@ -42,10 +51,31 @@ const alternate = locale === 'zh' ? clean : `/zh${clean}`;
       <span></span>
     </summary>
     <nav aria-label={locale === 'zh' ? '移动导航' : 'Mobile navigation'}>
-      <a href={`${root}#capabilities`}>{c.nav[0]}</a>
+      {links.map((link) => (
+        <a href={link.href} aria-current={Astro.url.pathname === link.href ? 'page' : undefined}>
+          {link.label}
+        </a>
+      ))}
       <a href={`${root}#approach`}>{c.nav[1]}</a>
-      <a href={`${root}about/`}>{c.nav[2]}</a>
       <a href={`${root}contact/`}>{c.contact}</a>
     </nav>
   </details>
 </header>
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('.mobile-menu').forEach((menu) => {
+    menu.querySelectorAll('a').forEach((link) =>
+      link.addEventListener('click', () => {
+        menu.open = false;
+      })
+    );
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+  });
+</script>

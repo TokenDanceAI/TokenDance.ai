@@ -8,7 +8,7 @@ Graphite #171c19, off-white #f8f9f6, and green #beed7d. Self-hosted Inter, syste
 
 ## Content
 
-English at `/`, Simplified Chinese at `/zh/`. Each locale has Home, About, Contact, and Website privacy. Application examples are labeled illustrative. No customer counts, invented results, testimonials, fixed pricing, or unimplemented account flows.
+English at `/`, Simplified Chinese at `/zh/`. Each locale has Home, About, Contact, Website privacy, Blog, and Case studies. Content pages share the same brand system, with readable article widths and a sticky desktop table of contents that becomes an inline disclosure on mobile. Application examples are labeled illustrative. No customer counts, invented results, testimonials, fixed pricing, or unimplemented account flows.
 
 Copy lives in `src/data/site.ts`; shared page components in `src/components/site/`; styles in `src/styles/site.css`. `agioracle@gmail.com` is retained from the existing public TokenDance site.
 

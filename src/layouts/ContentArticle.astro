@@ -1,0 +1,262 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import SiteLayout from './SiteLayout.astro';
+import { contentCopy } from '../data/content';
+import {
+  publishedEntries,
+  listedEntries,
+  contentPath,
+  translationOf,
+  displayDate,
+  readingMinutes,
+  type Entry,
+} from '../lib/content';
+import type { ContentLocale, ContentSection } from '../lib/publication';
+import '../styles/content.css';
+interface Props {
+  entry: Entry;
+  locale: ContentLocale;
+  section: ContentSection;
+  headings: MarkdownHeading[];
+}
+const { entry, locale, section, headings } = Astro.props;
+const c = contentCopy[locale];
+const data = entry.data;
+const authors = await getCollection('authors');
+const author = authors.find(
+  (author) => author.id === data.author || author.data.name === data.author
+)?.data;
+const authorName = author?.name ?? data.author;
+const authorType = author?.type ?? data.authorType;
+const root = locale === 'zh' ? '/zh/' : '/';
+const otherLocale = locale === 'en' ? 'zh' : 'en';
+const translation = translationOf(entry, await publishedEntries(section), otherLocale);
+const alternates = [{ locale, path: contentPath(section, locale, entry.id) }];
+if (translation && !translation.data.noindex)
+  alternates.push({ locale: otherLocale, path: contentPath(section, otherLocale, translation.id) });
+const languageHref = translation
+  ? contentPath(section, otherLocale, translation.id)
+  : `${otherLocale === 'zh' ? '/zh' : ''}/${section}/`;
+const canonical = new URL(contentPath(section, locale, entry.id), Astro.site).href;
+const cover = data.heroImage;
+const isCase = entry.collection === 'case-studies';
+const related = (await listedEntries(section, locale))
+  .filter((post) => post.id !== entry.id)
+  .slice(0, 2);
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': section === 'blog' ? 'BlogPosting' : 'Article',
+      '@id': `${canonical}#article`,
+      headline: data.title,
+      description: data.description,
+      url: canonical,
+      mainEntityOfPage: canonical,
+      datePublished: data.pubDate.toISOString(),
+      dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+      inLanguage: locale === 'zh' ? 'zh-Hans' : 'en',
+      author: {
+        '@type': authorType,
+        name: authorName,
+        ...(authorName === 'TokenDance'
+          ? { '@id': 'https://tokendance.ai/#organization', url: 'https://tokendance.ai/' }
+          : {}),
+      },
+      publisher: { '@id': 'https://tokendance.ai/#organization' },
+      image: new URL(cover?.src ?? '/social-preview.png', Astro.site).href,
+      keywords: data.tags.join(', '),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: c.home, item: new URL(root, Astro.site).href },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: c[section].label,
+          item: new URL(`${root}${section}/`, Astro.site).href,
+        },
+        { '@type': 'ListItem', position: 3, name: data.title, item: canonical },
+      ],
+    },
+  ],
+};
+---
+
+<SiteLayout
+  locale={locale}
+  title={data.title}
+  description={data.description}
+  noindex={data.noindex}
+  alternates={alternates}
+  languageHref={languageHref}
+  ogType="article"
+  image={cover?.src}
+  imageAlt={data.heroAlt}
+  publishedTime={data.pubDate.toISOString()}
+  modifiedTime={(data.updatedDate ?? data.pubDate).toISOString()}
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}
+  ></script>
+  <article class="article-page shell">
+    <nav class="breadcrumbs" aria-label={locale === 'zh' ? '面包屑导航' : 'Breadcrumb'}>
+      <a href={root}>{c.home}</a>
+      <span aria-hidden="true">/</span>
+      <a href={`${root}${section}/`}>{c[section].label}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{data.title}</span>
+    </nav>
+    <header class="article-heading">
+      <div class="content-tags">
+        {data.tags.map((tag) => (
+          <span>{tag}</span>
+        ))}
+      </div>
+      <h1>{data.title}</h1>
+      <p class="article-lead">{data.description}</p>
+      <div class="article-meta">
+        <span>{authorName}</span>
+        <span>
+          {c.published}{' '}
+          <time datetime={data.pubDate.toISOString()}>{displayDate(data.pubDate, locale)}</time>
+        </span>
+        <span>
+          {readingMinutes(entry.body ?? '')} {c.minutes}
+        </span>
+        {data.updatedDate && (
+          <span>
+            {c.updated}{' '}
+            <time datetime={data.updatedDate.toISOString()}>
+              {displayDate(data.updatedDate, locale)}
+            </time>
+          </span>
+        )}
+      </div>
+    </header>
+    {isCase && entry.data.illustrative && (
+      <aside class="illustrative-note">
+        <strong>{c.example}</strong>
+        <p>{c.exampleNote}</p>
+      </aside>
+    )}
+    {isCase && (
+      <dl class="case-facts">
+        <div>
+          <dt>{c.client}</dt>
+          <dd>{entry.data.client}</dd>
+        </div>
+        <div>
+          <dt>{c.industry}</dt>
+          <dd>{entry.data.industry}</dd>
+        </div>
+      </dl>
+    )}
+    {cover && (
+      <Image
+        class="article-cover"
+        src={cover}
+        alt={data.heroAlt ?? ''}
+        widths={[640, 960, 1280]}
+        sizes="(max-width: 800px) 100vw, 1200px"
+      />
+    )}
+    <div class="article-grid">
+      {toc.length > 0 && (
+        <aside class="article-sidebar">
+          <details class="article-toc" open>
+            <summary>{c.contents}</summary>
+            <nav aria-label={c.contents}>
+              <ol>
+                {toc.map((heading) => (
+                  <li class:list={[{ 'toc-subheading': heading.depth === 3 }]}>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </details>
+        </aside>
+      )}
+      <div class="article-body">
+        <div class="article-prose">
+          <slot />
+        </div>
+        {isCase && entry.data.results?.length && (
+          <section class="case-results">
+            <h2>{c.results}</h2>
+            <dl>
+              {entry.data.results.map((result) => (
+                <div>
+                  <dt>{result.metric}</dt>
+                  <dd>
+                    <strong>{result.value}</strong>
+                    {result.description && <p>{result.description}</p>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+        {isCase && entry.data.testimonial && (
+          <figure class="case-testimonial">
+            <blockquote>{entry.data.testimonial.quote}</blockquote>
+            <figcaption>
+              {entry.data.testimonial.author} — {entry.data.testimonial.role}
+            </figcaption>
+          </figure>
+        )}
+        {section === 'blog' && author && (
+          <aside
+            class="article-author"
+            aria-label={locale === 'zh' ? '关于作者' : 'About the author'}
+          >
+            {author.avatar && <Image src={author.avatar} alt={authorName} width={64} height={64} />}
+            <div>
+              <strong>{authorName}</strong>
+              <p>{author.bio[locale]}</p>
+              {author.credentials.length > 0 && <p>{author.credentials.join(' · ')}</p>}
+              {author.social && (
+                <div class="author-links">
+                  {Object.entries(author.social).map(([label, href]) => (
+                    <a href={href === 'https://tokendance.ai/' ? root : href}>
+                      {label === 'website' ? c.home : label === 'github' ? 'GitHub' : 'LinkedIn'}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </aside>
+        )}
+        <a class="text-link article-back" href={`${root}${section}/`}>
+          ← {section === 'blog' ? c.back : c.caseBack}
+        </a>
+      </div>
+    </div>
+    {related.length > 0 && (
+      <section class="related-articles">
+        <h2>{c.related}</h2>
+        <div>
+          {related.map((post) => (
+            <a href={contentPath(section, locale, post.id)}>
+              {post.data.title}
+              <span aria-hidden="true"> ↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+    <section class="article-contact">
+      <h2>{c.contact}</h2>
+      <a class="button" href={`${root}contact/`}>
+        {c.cta} <span aria-hidden="true">↗</span>
+      </a>
+    </section>
+  </article>
+</SiteLayout>

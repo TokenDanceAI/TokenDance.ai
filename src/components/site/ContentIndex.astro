@@ -1,0 +1,154 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { contentCopy } from '../../data/content';
+import { listedEntries, contentPath, displayDate } from '../../lib/content';
+import type { ContentLocale, ContentSection } from '../../lib/publication';
+import '../../styles/content.css';
+interface Props {
+  locale: ContentLocale;
+  section: ContentSection;
+}
+const { locale, section } = Astro.props;
+const c = contentCopy[locale];
+const posts = await listedEntries(section, locale);
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) =>
+  a.localeCompare(b, locale)
+);
+const units = section === 'blog' ? c.count : c.caseCount;
+const root = locale === 'zh' ? '/zh/' : '/';
+---
+
+<SiteLayout
+  locale={locale}
+  title={c[section].label}
+  description={c[section].description}
+  noindex={!posts.length}
+>
+  <section class="content-index shell">
+    <nav class="breadcrumbs" aria-label={locale === 'zh' ? '面包屑导航' : 'Breadcrumb'}>
+      <a href={root}>{c.home}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{c[section].label}</span>
+    </nav>
+    <div class="content-heading">
+      <div>
+        <h1>{c[section].title}</h1>
+        <p>{c[section].description}</p>
+      </div>
+      {section === 'blog' && (
+        <a class="text-link" href={`${root}rss.xml`}>
+          {c.rss} <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+    <div data-content-index>
+      <div class="content-filters" data-filters hidden>
+        <label>
+          {section === 'blog' ? c.search : c.caseSearch}
+          <input type="search" name="search" autocomplete="off" data-search-input />
+        </label>
+        <label>
+          {c.topic}
+          <select data-topic>
+            <option value="">{c.all}</option>
+            {tags.map((tag) => (
+              <option value={tag}>{tag}</option>
+            ))}
+          </select>
+        </label>
+        <button type="button" class="text-link" data-reset>
+          {c.reset}
+        </button>
+      </div>
+      <p
+        class="content-count"
+        role="status"
+        aria-live="polite"
+        data-count
+        data-singular={units[0]}
+        data-plural={units[1]}
+      >
+        {posts.length} {units[posts.length === 1 ? 0 : 1]}
+      </p>
+      <div class="content-list">
+        {posts.map((post, index) => (
+          <article
+            class="content-card"
+            data-card
+            data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}
+            data-tags={JSON.stringify(post.data.tags)}
+          >
+            <div class="content-card-meta">
+              <span class="content-number" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <time datetime={post.data.pubDate.toISOString()}>
+                {displayDate(post.data.pubDate, locale)}
+              </time>
+            </div>
+            <div>
+              <div class="content-tags">
+                {section === 'case-studies' &&
+                  'illustrative' in post.data &&
+                  post.data.illustrative && <span class="example-label">{c.example}</span>}
+                {post.data.tags.map((tag) => (
+                  <span>{tag}</span>
+                ))}
+              </div>
+              <h2>
+                <a href={contentPath(section, locale, post.id)}>
+                  {post.data.title}
+                  <span aria-hidden="true"> ↗</span>
+                </a>
+              </h2>
+              <p>{post.data.description}</p>
+              <a
+                class="text-link"
+                href={contentPath(section, locale, post.id)}
+                aria-label={`${section === 'blog' ? c.read : c.view} — ${post.data.title}`}
+              >
+                {section === 'blog' ? c.read : c.view}
+                <span aria-hidden="true"> →</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="content-empty" data-empty hidden>
+        {section === 'blog' ? c.empty : c.caseEmpty}
+      </p>
+    </div>
+  </section>
+</SiteLayout>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-content-index]').forEach((index) => {
+    const search = index.querySelector<HTMLInputElement>('[data-search-input]')!;
+    const topic = index.querySelector<HTMLSelectElement>('[data-topic]')!;
+    const cards = [...index.querySelectorAll<HTMLElement>('[data-card]')];
+    const count = index.querySelector<HTMLElement>('[data-count]')!;
+    const empty = index.querySelector<HTMLElement>('[data-empty]')!;
+    const normalize = (text: string) => text.normalize('NFKC').toLocaleLowerCase().trim();
+    const filter = () => {
+      const query = normalize(search.value);
+      let visible = 0;
+      cards.forEach((card) => {
+        card.hidden =
+          !normalize(card.dataset.search ?? '').includes(query) ||
+          (topic.value !== '' &&
+            !(JSON.parse(card.dataset.tags ?? '[]') as string[]).includes(topic.value));
+        if (!card.hidden) visible++;
+      });
+      count.textContent = `${visible} ${visible === 1 ? count.dataset.singular : count.dataset.plural}`;
+      empty.hidden = visible !== 0;
+    };
+    index.querySelector<HTMLElement>('[data-filters]')!.hidden = false;
+    search.addEventListener('input', filter);
+    topic.addEventListener('change', filter);
+    index.querySelector('[data-reset]')!.addEventListener('click', () => {
+      search.value = '';
+      topic.value = '';
+      filter();
+      search.focus();
+    });
+  });
+</script>

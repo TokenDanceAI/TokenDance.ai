@@ -1,0 +1,14 @@
+---
+import { render } from 'astro:content';
+import ContentArticle from '../../layouts/ContentArticle.astro';
+import { contentPaths } from '../../lib/content';
+export function getStaticPaths() {
+  return contentPaths('case-studies', 'en');
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<ContentArticle entry={entry} locale="en" section="case-studies" headings={headings}>
+  <Content />
+</ContentArticle>
