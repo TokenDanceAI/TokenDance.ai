@@ -23,6 +23,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "social:generate": "node --experimental-strip-types scripts/social-preview.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "astro check",

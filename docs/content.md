@@ -32,7 +32,7 @@ draft: true
 
 Write the body below the frontmatter. Use `##` and `###` headings for the automatic table of contents; the layout supplies the only H1. Markdown tables, code blocks, images, links, and MDX are supported.
 
-Optional fields: `seoTitle` (at most 47 characters, leaving room for the brand suffix), `updatedDate`, `heroImage` (relative image path), `heroAlt` (required with a cover), `noindex`. The cover is optimized by Astro and used in social metadata. Without a cover, the brand sharing image is used. Use real, licensed images and accurate alternative text.
+Optional fields: `seoTitle` (at most 47 characters, leaving room for the brand suffix), `updatedDate`, `heroImage` (relative image path), `heroAlt` (required with a cover), `noindex`. The cover is optimized by Astro and used in social metadata, including its actual dimensions and format. Without a cover, the English or Chinese brand sharing image is selected by the article language. Open Graph, Twitter Cards, and article JSON-LD use the same image. Use real, licensed images and accurate alternative text.
 
 Author profiles live in `src/content/authors/*.json`. `author` can match a profile's ID or name. Profiles support name, Person/Organization type, role, bilingual bio, avatar, credentials, and website/GitHub/LinkedIn links. A plain author name with `authorType: Person` also works without a profile. TokenDance's default profile is an organization, not an invented individual.
 

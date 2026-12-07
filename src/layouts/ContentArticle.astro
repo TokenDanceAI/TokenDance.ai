@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import SiteLayout from './SiteLayout.astro';
+import { socialImages } from '../data/social';
 import { contentCopy } from '../data/content';
 import {
   publishedEntries,
@@ -67,7 +68,7 @@ const schema = {
           : {}),
       },
       publisher: { '@id': 'https://tokendance.ai/#organization' },
-      image: new URL(cover?.src ?? '/social-preview.png', Astro.site).href,
+      image: new URL(cover?.src ?? socialImages[locale].src, Astro.site).href,
       keywords: data.tags.join(', '),
     },
     {
@@ -97,6 +98,13 @@ const schema = {
   ogType="article"
   image={cover?.src}
   imageAlt={data.heroAlt}
+  imageWidth={cover?.width}
+  imageHeight={cover?.height}
+  imageType={
+    cover
+      ? `image/${cover.format === 'jpg' ? 'jpeg' : cover.format === 'svg' ? 'svg+xml' : cover.format}`
+      : undefined
+  }
   publishedTime={data.pubDate.toISOString()}
   modifiedTime={(data.updatedDate ?? data.pubDate).toISOString()}
 >

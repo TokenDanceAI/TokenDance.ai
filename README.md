@@ -34,7 +34,7 @@ Use `npx astro dev status`, `npx astro dev logs`, and `npx astro dev stop` to ma
 
 English uses `/`; Simplified Chinese uses `/zh/`. Each language has Home, About, Contact, Website privacy, Blog, and Case studies. Blog and case-study articles use Markdown/MDX content collections, with author profiles, tags, optional cover images, related articles, a table of contents, and translated counterparts. Each blog has its own RSS feed. The contact form submits in place through Web3Forms. Public email is `hi@tokendance.ai`, forwarded to the receiving mailbox by Cloudflare Email Routing. See `docs/contact.md` for configuration and verification. No analytics is configured.
 
-`public/social-preview.png` is committed. Regenerate with `node scripts/social-preview.mjs` using the installed Sharp dependency after changing its source.
+The 1200×630 PNG sharing images `public/social-preview-en.png` and `public/social-preview-zh.png` are committed and selected by page language. Regenerate with `npm run social:generate` after editing `scripts/social-preview.mjs` (requires Arial and a Simplified Chinese font, such as macOS Heiti SC). Deployment uses the committed images and does not need these fonts. Paths and alternative text live in `src/data/social.ts`. The old `public/social-preview.png` remains available for existing shared links. `npm run verify` checks image files against their declared dimensions and MIME types, locale selection, and consistency between Open Graph, Twitter Cards, and article JSON-LD.
 
 ## Cloudflare Pages
 

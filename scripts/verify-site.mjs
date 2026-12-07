@@ -1,4 +1,5 @@
 import { readFile, readdir, access } from 'node:fs/promises';
+import sharp from 'sharp';
 const dist = new URL('../dist/', import.meta.url);
 const origin = 'https://tokendance.ai';
 const failures = [];
@@ -32,6 +33,7 @@ async function walk(dir) {
 const files = await walk(dist);
 const pages = new Map();
 const external = new Set();
+const imageMetadata = new Map();
 let linkCount = 0;
 for (const file of files.filter((file) => file.pathname.endsWith('.html'))) {
   const html = await readFile(file, 'utf8');
@@ -63,6 +65,46 @@ for (const file of files.filter((file) => file.pathname.endsWith('.html'))) {
   }
   if (!meta.some((tag) => tag.name === 'twitter:card' && tag.content === 'summary_large_image'))
     report(path, 'missing Twitter card');
+  const og = (property) => meta.find((tag) => tag.property === property)?.content;
+  const twitter = (name) => meta.find((tag) => tag.name === name)?.content;
+  if (og('og:title') !== title || twitter('twitter:title') !== title)
+    report(path, 'social titles must match the page title');
+  if (og('og:description') !== description || twitter('twitter:description') !== description)
+    report(path, 'social descriptions must match the page description');
+  if (og('og:url') !== links.find((tag) => tag.rel === 'canonical')?.href)
+    report(path, 'social URL must match the canonical');
+  if (
+    twitter('twitter:image') !== og('og:image') ||
+    twitter('twitter:image:alt') !== og('og:image:alt')
+  )
+    report(path, 'Open Graph and Twitter image metadata must agree');
+  const locale = path.startsWith('/zh/') ? 'zh' : 'en';
+  if (og('og:locale') !== (locale === 'zh' ? 'zh_CN' : 'en_US'))
+    report(path, 'incorrect Open Graph locale');
+  const socialImage = og('og:image');
+  if (!socialImage?.startsWith('https://')) report(path, 'social image must use absolute HTTPS');
+  if (socialImage?.startsWith(`${origin}/`)) {
+    try {
+      if (!imageMetadata.has(socialImage))
+        imageMetadata.set(
+          socialImage,
+          await sharp(new URL(`.${new URL(socialImage).pathname}`, dist).pathname).metadata()
+        );
+      const actual = imageMetadata.get(socialImage);
+      if (
+        og('og:image:width') !== String(actual.width) ||
+        og('og:image:height') !== String(actual.height)
+      )
+        report(path, 'social image dimensions must match the actual file');
+      const mime = `image/${actual.format === 'svg' ? 'svg+xml' : actual.format}`;
+      if (og('og:image:type') !== mime)
+        report(path, 'social image MIME type must match the actual file');
+    } catch {
+      report(path, 'social image must be a readable image file');
+    }
+  }
+  if (og('og:type') === 'website' && socialImage !== `${origin}/social-preview-${locale}.png`)
+    report(path, 'website sharing image must match its language');
   const scripts = [
     ...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs),
   ];
@@ -131,6 +173,8 @@ for (const file of files.filter((file) => file.pathname.endsWith('.html'))) {
       !article.image
     )
       report(path, 'incomplete article schema');
+    if (article?.image !== og('og:image'))
+      report(path, 'article schema image must match Open Graph');
     if (
       !schemas.some(
         (schema) => schema['@type'] === 'BreadcrumbList' && schema.itemListElement.length === 3

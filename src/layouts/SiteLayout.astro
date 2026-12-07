@@ -2,6 +2,7 @@
 import { Font } from 'astro:assets';
 import '../styles/site.css';
 import { copy, contactEmail, type Locale } from '../data/site';
+import { socialImages, socialImageSize } from '../data/social';
 import Header from '../components/site/Header.astro';
 import Footer from '../components/site/Footer.astro';
 interface Props {
@@ -14,6 +15,9 @@ interface Props {
   ogType?: 'article' | 'website';
   image?: string;
   imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageType?: string;
   publishedTime?: string;
   modifiedTime?: string;
 }
@@ -24,13 +28,16 @@ const {
   noindex = false,
   languageHref,
   ogType = 'website',
-  image = '/social-preview.png',
-  imageAlt = locale === 'zh'
-    ? 'TokenDance：让 AI 真正用起来，把模型变成业务系统'
-    : 'TokenDance — Making AI work inside real organizations',
+  image = socialImages[locale].src,
+  imageAlt = socialImages[locale].alt,
   publishedTime,
   modifiedTime,
 } = Astro.props;
+const isBrandImage = image === socialImages[locale].src;
+const imageUrl = new URL(image, Astro.site).href;
+const imageWidth = Astro.props.imageWidth ?? (isBrandImage ? socialImageSize.width : undefined);
+const imageHeight = Astro.props.imageHeight ?? (isBrandImage ? socialImageSize.height : undefined);
+const imageType = Astro.props.imageType ?? (isBrandImage ? 'image/png' : undefined);
 const c = copy[locale];
 const path = Astro.url.pathname.replace(/^\/zh\/?/, '/');
 const cleanPath = path === '/' ? '/' : `${path.replace(/\/$/, '')}/`;
@@ -111,20 +118,26 @@ const schema = {
     <meta property="og:description" content={description ?? c.description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
-    <meta property="og:image" content={new URL(image, Astro.site).href} />
-    {image === '/social-preview.png' && (
-      <>
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-      </>
-    )}
+    {alternates
+      .filter((alternate) => alternate.locale !== locale)
+      .map((alternate) => (
+        <meta
+          property="og:locale:alternate"
+          content={alternate.locale === 'zh' ? 'zh_CN' : 'en_US'}
+        />
+      ))}
+    <meta property="og:image" content={imageUrl} />
+    {imageType && <meta property="og:image:type" content={imageType} />}
+    {imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+    {imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
     <meta property="og:image:alt" content={imageAlt} />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title ? `${title} | TokenDance` : c.title} />
     <meta name="twitter:description" content={description ?? c.description} />
-    <meta name="twitter:image" content={new URL(image, Astro.site).href} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <link
       rel="alternate"
       type="application/rss+xml"
